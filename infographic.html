@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>อินโฟกราฟิกคู่มือการใช้งาน 1 หน้า — NR Mart Executive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --slate: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--slate);
+      line-height: 1.4;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 14px auto 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto 24px;
+      background: #ffffff;
+      padding: 12mm 13mm;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Header Banner */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 65%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      min-width: 205px;
+    }
+
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .hero-stat span {
+      font-size: 10px;
+      opacity: 0.9;
+    }
+
+    /* Section Block */
+    .block {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      background: #ffffff;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #ffffff;
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+      color: var(--slate);
+    }
+
+    .cred-box {
+      background: var(--blue-soft);
+      border: 1px dashed var(--blue);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    code {
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .p-blue { background: var(--blue-soft); color: var(--blue); }
+    .p-green { background: var(--green-soft); color: var(--green); }
+    .p-amber { background: var(--amber-soft); color: var(--amber); }
+    .p-red { background: var(--red-soft); color: var(--red); }
+
+    .wsn-box {
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+      border-radius: 0 8px 8px 0;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .footer-note {
+      margin-top: auto;
+      background: #f8fafc;
+      border-top: 2px solid var(--blue);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      gap: 10px;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+        border-radius: 0;
+        width: 210mm;
+        height: 297mm;
+        padding: 10mm 12mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="index.html" class="btn">← กลับไปหน้าแดชบอร์ด</a>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-primary" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF (1 หน้า A4)</button>
+    </div>
+  </div>
+
+  <main class="sheet">
+    <!-- HEADER -->
+    <section class="hero">
+      <div>
+        <div class="hero-tag">อินโฟกราฟิกคู่มือการใช้งาน 1 หน้า • ทักษะการวิเคราะห์ข้อมูล ปวช.</div>
+        <h1>NR Mart Executive Dashboard (งบปี 2568)</h1>
+        <p>สรุปขั้นตอนการใช้งานเว็บไซต์และแนวคิดการวิเคราะห์ข้อมูล (POS 3 ระบบ • ตัดยอดถึง 2024-12-31 23:59 น.)</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>2.32 ลบ.</strong><span>ยอดขายสุทธิ 6,893 บิล</span></div>
+        <div class="hero-stat"><strong>31.63%</strong><span>อัตรากำไรขั้นต้นรวม</span></div>
+        <div class="hero-stat"><strong>5 สาขา</strong><span>โคราช • บุรีรัมย์ • สุรินทร์</span></div>
+        <div class="hero-stat"><strong>≤ 3 คลิก</strong><span>ถึงคำตอบผู้บริหาร 5 ข้อ</span></div>
+      </div>
+    </section>
+
+    <!-- STEP 1: ACCESS & LOGIN -->
+    <section class="block">
+      <h2 class="block-title"><span class="step-num">1</span> การเข้าสู่ระบบและบัญชีทดสอบ (Quick Start)</h2>
+      <div class="cred-box">
+        <div>
+          <strong>เข้าใช้งานออนไลน์ (Vercel):</strong> เปิดลิงก์เว็บไซต์ที่ทีมส่งมอบ หรือรันสำรองบนเครื่องด้วย <code>python -m http.server 8080</code>
+        </div>
+        <div>
+          <strong>บัญชีกรรมการ:</strong> Username <code>judge</code> &nbsp;|&nbsp; Password <code>nrmart2024</code> &nbsp;(หรือกดปุ่ม <em>เข้าสู่ระบบทันที</em>)
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: NAVIGATION OVERVIEW -> DETAIL -->
+    <section class="block">
+      <h2 class="block-title"><span class="step-num">2</span> โครงสร้าง 6 หน้าจอหลัก (Overview → Detail)</h2>
+      <div class="grid-3">
+        <div class="mini-card">
+          <strong>1. ภาพรวม (Overview)</strong>
+          ดู 4 KPIs หลัก, กราฟสาขา/รายเดือน และ Key Insights 5 ข้อ กดคลิกเจาะลึกได้ทันที
+        </div>
+        <div class="mini-card">
+          <strong>2. สาขา &amp; พื้นที่ (Q1)</strong>
+          เทียบ 5 สาขา + Scatter Plot พื้นที่ ตร.ม. vs Margin% (B04 ดีสุด / B03 ต้องปรับปรุง)
+        </div>
+        <div class="mini-card">
+          <strong>3. ฤดูกาล &amp; การกระจาย (Q2)</strong>
+          Histogram ยอดซื้อต่อบิล, การกระจาย Margin% และยอดขาย 6 หมวดสินค้าตามฤดูกาล
+        </div>
+        <div class="mini-card">
+          <strong>4. ส่วนลด &amp; ช่องทาง (Q3–Q4)</strong>
+          วัดความคุ้มค่าส่วนลด 0%–20% (5% คุ้มสุด) และ Channel Mix 12 เดือน (LINE โต 14 เท่า)
+        </div>
+        <div class="mini-card">
+          <strong>5. ลูกค้า &amp; ตารางบิล (Q5)</strong>
+          เทียบ Walk-in vs สมาชิก (Gold/Silver/Bronze) พร้อมตารางบิลเรียงลำดับและค้นหาได้
+        </div>
+        <div class="mini-card">
+          <strong>6. คุณภาพข้อมูล 4 มิติ (ระดับชาติ)</strong>
+          รายงาน Before–After, Data Dictionary และข้อเสนอแนะเชิงป้องกันต่อฝ่ายไอที
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: INTERACTIVE TOOLS & UI STATES -->
+    <section class="grid-2">
+      <section class="block">
+        <h2 class="block-title"><span class="step-num">3</span> เครื่องมือกรอง ค้นหา และส่งออก</h2>
+        <div style="display:grid; gap:6px; font-size:11.5px;">
+          <div class="mini-card">
+            <strong>Global Filter Bar (6 ตัวกรองเรียลไทม์)</strong>
+            เลือกกรอง <em>เดือน / สาขา / ช่องทาง / หมวดสินค้า / กลุ่มลูกค้า</em> หรือพิมพ์ค้นหารหัสบิล ตัวเลขและกราฟทุกหน้าจะอัปเดตตรงกันทันที (&lt; 50 ms)
+          </div>
+          <div class="mini-card">
+            <strong>ส่งออกและรายงาน (Export &amp; Print)</strong>
+            กด <span class="pill p-blue">ส่งออก CSV</span> เพื่อดาวน์โหลดข้อมูลบิลที่กรอง (รองรับภาษาไทยใน Excel) หรือ <span class="pill p-blue">พิมพ์ / PDF</span>
+          </div>
+          <div class="mini-card">
+            <strong>สถานะระบบ 3 รูปแบบ (UI States)</strong>
+            <span class="pill p-blue">Loading</span> แถบโหลด &nbsp;
+            <span class="pill p-amber">Empty</span> แจ้งเมื่อไม่พบข้อมูล + ปุ่มรีเซ็ต &nbsp;
+            <span class="pill p-red">Error</span> แจ้งเหตุ + ปุ่มลองใหม่
+          </div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title"><span class="step-num">4</span> วิธีอ่านกราฟและแนวคิดการวิเคราะห์</h2>
+        <div style="display:grid; gap:7px; font-size:11.5px;">
+          <div class="wsn-box">
+            <div><strong>What (ภาพบอกอะไร):</strong> ตัวเลขจริงและแนวโน้มที่เห็นจากกราฟ</div>
+            <div><strong>So What (สำคัญอย่างไร):</strong> ความหมายต่อกำไร ต้นทุน หรือลูกค้า</div>
+            <div><strong>Now What (ทำอะไรต่อ):</strong> ข้อเสนอแนะตัดสินใจงบปี 2568</div>
+          </div>
+          <div class="mini-card">
+            <strong>สูตรคำนวณมาตรฐาน (ฝ่ายไอที)</strong>
+            • <code>Net Sales</code> = qty × unit_price × (1 − discount_pct / 100)<br />
+            • <code>Gross Profit</code> = Net Sales − (qty × cost_price)<br />
+            • <code>พ.ศ. → ค.ศ.</code> แปลงปี 2567 → 2024 (1,035 บิล) และแก้ <code>฿</code> (1,117 รายการ)
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- STEP 5: DATA QUALITY SUMMARY -->
+    <section class="block">
+      <h2 class="block-title"><span class="step-num">5</span> สรุปกระบวนการเตรียมข้อมูล 4 มิติก่อนนำขึ้นแดชบอร์ด (ระดับชาติ)</h2>
+      <div class="grid-2" style="grid-template-columns: repeat(4, 1fr); gap:8px;">
+        <div class="mini-card">
+          <span class="pill p-blue">Completeness</span>
+          <strong style="margin-top:4px;">ความครบถ้วน</strong>
+          ระบุ Walk-in เป็น <code>GUEST</code> (2,349 บิล) และเติมราคาที่ว่าง 418 รายการ
+        </div>
+        <div class="mini-card">
+          <span class="pill p-green">Accuracy</span>
+          <strong style="margin-top:4px;">ความถูกต้อง</strong>
+          แปลง พ.ศ. 1,035 บิล, ตัดเกิน Cutoff 15 บิล, แก้ส่วนลดทศนิยม 99 บิล
+        </div>
+        <div class="mini-card">
+          <span class="pill p-amber">Consistency</span>
+          <strong style="margin-top:4px;">ความสอดคล้อง</strong>
+          ตัดบิลซ้ำ 68 บิล, รวมชื่อช่องทาง 13 แบบ → 3 ช่องทางหลัก, ตัดสาขา B06
+        </div>
+        <div class="mini-card">
+          <span class="pill p-red">Timeliness</span>
+          <strong style="margin-top:4px;">ลำดับเวลา</strong>
+          ตรวจความต่อเนื่องครบ 12 เดือน และตรวจเทียบวันเปิดสาขา/สมัครสมาชิก
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <div><strong>NR Mart Analytics Team</strong> • คู่มือฉบับย่อนี้สอดคล้องกับตัวเลขจริงบนเว็บแดชบอร์ดและสไลด์นำเสนอ 100%</div>
+      <div>ใช้ปุ่ม <strong>Breadcrumb (หน้าแรก)</strong> มุมซ้ายบนเพื่อกลับภาพรวมได้ตลอดเวลา</div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -12,6 +12,7 @@
 | [02_data_dictionary.md](docs/02_data_dictionary.md) | **Data Dictionary** — คำอธิบายคอลัมน์ ชนิดข้อมูล หน่วย และกฎการทำความสะอาดทั้ง 5 ตาราง |
 | [03_eda_executive_summary.md](docs/03_eda_executive_summary.md) | **รายงาน EDA และคำตอบผู้บริหาร 5 ข้อ** — KPIs, สาขา, ฤดูกาล, ส่วนลด, ช่องทางขาย, ลูกค้า และ 5 Key Insights |
 | [04_web_guide_infographic_slides.md](docs/04_web_guide_infographic_slides.md) | **คู่มือเว็บ อินโฟกราฟิก 1 หน้า และโครงสไลด์ 10 นาที** — บัญชีทดสอบ, โครงอินโฟกราฟิก, สคริปต์สไลด์ตามเกณฑ์รายการที่ 59 |
+| [05_user_manual.md](docs/05_user_manual.md) | **คู่มือการใช้งานระบบฉบับย่อ (User Manual)** — ใช้คู่กับ [infographic.html](infographic.html) (อินโฟกราฟิก 1 หน้า A4 พิมพ์เป็น PDF ได้) |
 
 ---
 
