@@ -1,0 +1,588 @@
+{
+  "audit": {
+    "tables": {
+      "branches": {
+        "raw_rows": 5,
+        "clean_rows": 5
+      },
+      "products": {
+        "raw_rows": 62,
+        "clean_rows": 60,
+        "duplicates_removed": 2,
+        "missing_cost_imputed": 2,
+        "categories_standardized": 17
+      },
+      "customers": {
+        "raw_rows": 1520,
+        "clean_rows": 1520,
+        "be_dates_converted": 301,
+        "missing_gender": 90,
+        "invalid_age": 15
+      },
+      "orders": {
+        "raw_rows": 6989,
+        "clean_rows": 6894,
+        "duplicates_removed": 68,
+        "be_dates_converted": 1035,
+        "after_cutoff_removed": 15,
+        "lowercase_branch_fixed": 50,
+        "orphan_branch_removed": 12,
+        "orphan_customer_mapped_guest": 40,
+        "non_member_orders": 2349,
+        "discount_decimal_fixed": 99,
+        "missing_channel": 206,
+        "before_branch_open": 0,
+        "before_cust_signup": 46
+      },
+      "order_items": {
+        "raw_rows": 21052,
+        "clean_rows": 20905,
+        "orphan_order_removed": 83,
+        "orphan_product_removed": 34,
+        "qty_nonpos_removed": 30,
+        "price_currency_fixed": 1117,
+        "price_missing_imputed": 418
+      }
+    },
+    "dimensions": {}
+  },
+  "overall": {
+    "total_orders": 6893,
+    "total_line_items": 20905,
+    "total_qty": 54005,
+    "total_net_sales": 2317935.95,
+    "total_cogs": 1584721.45,
+    "total_gross_profit": 733214.5,
+    "overall_gross_margin_pct": 31.63,
+    "overall_aov": 336.27
+  },
+  "q1_branches": [
+    {
+      "branch_code": "B04",
+      "branch_name": "เมืองนครราชสีมา",
+      "province": "นครราชสีมา",
+      "floor_area_sqm": 320.0,
+      "orders": 1556,
+      "qty": 15731,
+      "net_sales": 667894.0,
+      "gross_profit": 249811.69,
+      "gross_margin_pct": 37.4,
+      "aov": 429.24,
+      "sales_per_sqm": 2087.17
+    },
+    {
+      "branch_code": "B02",
+      "branch_name": "เมืองบุรีรัมย์",
+      "province": "บุรีรัมย์",
+      "floor_area_sqm": 250.0,
+      "orders": 1705,
+      "qty": 13359,
+      "net_sales": 572883.8,
+      "gross_profit": 182640.55,
+      "gross_margin_pct": 31.88,
+      "aov": 336.0,
+      "sales_per_sqm": 2291.54
+    },
+    {
+      "branch_code": "B01",
+      "branch_name": "นางรอง",
+      "province": "บุรีรัมย์",
+      "floor_area_sqm": 180.0,
+      "orders": 1517,
+      "qty": 11218,
+      "net_sales": 469635.55,
+      "gross_profit": 144186.09,
+      "gross_margin_pct": 30.7,
+      "aov": 309.58,
+      "sales_per_sqm": 2609.09
+    },
+    {
+      "branch_code": "B05",
+      "branch_name": "เมืองสุรินทร์",
+      "province": "สุรินทร์",
+      "floor_area_sqm": 150.0,
+      "orders": 1090,
+      "qty": 6508,
+      "net_sales": 312502.6,
+      "gross_profit": 97936.53,
+      "gross_margin_pct": 31.34,
+      "aov": 286.7,
+      "sales_per_sqm": 2083.35
+    },
+    {
+      "branch_code": "B03",
+      "branch_name": "ประโคนชัย",
+      "province": "บุรีรัมย์",
+      "floor_area_sqm": 120.0,
+      "orders": 1025,
+      "qty": 7189,
+      "net_sales": 295020.0,
+      "gross_profit": 58639.64,
+      "gross_margin_pct": 19.88,
+      "aov": 287.82,
+      "sales_per_sqm": 2458.5
+    }
+  ],
+  "q2_monthly": [
+    {
+      "month": "2024-01",
+      "orders": 575,
+      "qty": 4694,
+      "net_sales": 250423.5,
+      "gross_profit": 84384.75,
+      "gross_margin_pct": 33.7
+    },
+    {
+      "month": "2024-02",
+      "orders": 518,
+      "qty": 4363,
+      "net_sales": 181978.6,
+      "gross_profit": 46515.77,
+      "gross_margin_pct": 25.56
+    },
+    {
+      "month": "2024-03",
+      "orders": 558,
+      "qty": 3511,
+      "net_sales": 156254.35,
+      "gross_profit": 48342.06,
+      "gross_margin_pct": 30.94
+    },
+    {
+      "month": "2024-04",
+      "orders": 662,
+      "qty": 5640,
+      "net_sales": 220451.1,
+      "gross_profit": 70971.13,
+      "gross_margin_pct": 32.19
+    },
+    {
+      "month": "2024-05",
+      "orders": 564,
+      "qty": 5491,
+      "net_sales": 230579.15,
+      "gross_profit": 70827.83,
+      "gross_margin_pct": 30.72
+    },
+    {
+      "month": "2024-06",
+      "orders": 497,
+      "qty": 3134,
+      "net_sales": 140111.35,
+      "gross_profit": 40143.12,
+      "gross_margin_pct": 28.65
+    },
+    {
+      "month": "2024-07",
+      "orders": 564,
+      "qty": 3265,
+      "net_sales": 206327.4,
+      "gross_profit": 100942.96,
+      "gross_margin_pct": 48.92
+    },
+    {
+      "month": "2024-08",
+      "orders": 492,
+      "qty": 3263,
+      "net_sales": 152489.8,
+      "gross_profit": 52900.86,
+      "gross_margin_pct": 34.69
+    },
+    {
+      "month": "2024-09",
+      "orders": 534,
+      "qty": 3427,
+      "net_sales": 160840.8,
+      "gross_profit": 49962.14,
+      "gross_margin_pct": 31.06
+    },
+    {
+      "month": "2024-10",
+      "orders": 573,
+      "qty": 4558,
+      "net_sales": 166281.6,
+      "gross_profit": 46382.94,
+      "gross_margin_pct": 27.89
+    },
+    {
+      "month": "2024-11",
+      "orders": 560,
+      "qty": 6545,
+      "net_sales": 207631.55,
+      "gross_profit": 50073.36,
+      "gross_margin_pct": 24.12
+    },
+    {
+      "month": "2024-12",
+      "orders": 796,
+      "qty": 6114,
+      "net_sales": 244566.75,
+      "gross_profit": 71767.58,
+      "gross_margin_pct": 29.34
+    }
+  ],
+  "q2_categories": [
+    {
+      "category": "ของใช้ส่วนตัว",
+      "qty": 7182,
+      "net_sales": 635933.65,
+      "gross_profit": 277919.39,
+      "gross_margin_pct": 43.7,
+      "peak_month": "2024-07",
+      "peak_month_sales": 106331.15,
+      "low_month": "2024-08",
+      "low_month_sales": 39628.2
+    },
+    {
+      "category": "ของใช้ในบ้าน",
+      "qty": 8922,
+      "net_sales": 495309.85,
+      "gross_profit": 159351.53,
+      "gross_margin_pct": 32.17,
+      "peak_month": "2024-01",
+      "peak_month_sales": 111123.1,
+      "low_month": "2024-08",
+      "low_month_sales": 24859.95
+    },
+    {
+      "category": "อาหารแห้ง",
+      "qty": 8833,
+      "net_sales": 433310.05,
+      "gross_profit": 82957.47,
+      "gross_margin_pct": 19.15,
+      "peak_month": "2024-12",
+      "peak_month_sales": 54799.75,
+      "low_month": "2024-06",
+      "low_month_sales": 28576.7
+    },
+    {
+      "category": "เครื่องปรุงรส",
+      "qty": 8783,
+      "net_sales": 292470.45,
+      "gross_profit": 85033.65,
+      "gross_margin_pct": 29.07,
+      "peak_month": "2024-04",
+      "peak_month_sales": 48311.4,
+      "low_month": "2024-06",
+      "low_month_sales": 14591.8
+    },
+    {
+      "category": "เครื่องดื่ม",
+      "qty": 12353,
+      "net_sales": 252938.05,
+      "gross_profit": 77342.28,
+      "gross_margin_pct": 30.58,
+      "peak_month": "2024-11",
+      "peak_month_sales": 67290.75,
+      "low_month": "2024-05",
+      "low_month_sales": 11417.5
+    },
+    {
+      "category": "ขนมขบเคี้ยว",
+      "qty": 7932,
+      "net_sales": 207973.9,
+      "gross_profit": 50610.18,
+      "gross_margin_pct": 24.33,
+      "peak_month": "2024-02",
+      "peak_month_sales": 37068.3,
+      "low_month": "2024-08",
+      "low_month_sales": 11573.35
+    }
+  ],
+  "q3_discounts": [
+    {
+      "discount_pct": 0.0,
+      "orders": 4419,
+      "order_share_pct": 64.11,
+      "net_sales": 1495201.0,
+      "gross_profit": 489375.76,
+      "gross_margin_pct": 32.73,
+      "aov": 338.36,
+      "avg_gp_per_order": 110.74,
+      "avg_items_per_order": 7.34,
+      "loss_lines": 0
+    },
+    {
+      "discount_pct": 5.0,
+      "orders": 1026,
+      "order_share_pct": 14.88,
+      "net_sales": 413448.55,
+      "gross_profit": 156356.4,
+      "gross_margin_pct": 37.82,
+      "aov": 402.97,
+      "avg_gp_per_order": 152.39,
+      "avg_items_per_order": 10.29,
+      "loss_lines": 0
+    },
+    {
+      "discount_pct": 10.0,
+      "orders": 851,
+      "order_share_pct": 12.35,
+      "net_sales": 275650.2,
+      "gross_profit": 69861.24,
+      "gross_margin_pct": 25.34,
+      "aov": 323.91,
+      "avg_gp_per_order": 82.09,
+      "avg_items_per_order": 8.82,
+      "loss_lines": 0
+    },
+    {
+      "discount_pct": 15.0,
+      "orders": 338,
+      "order_share_pct": 4.9,
+      "net_sales": 76748.2,
+      "gross_profit": 11821.23,
+      "gross_margin_pct": 15.4,
+      "aov": 227.07,
+      "avg_gp_per_order": 34.97,
+      "avg_items_per_order": 5.83,
+      "loss_lines": 35
+    },
+    {
+      "discount_pct": 20.0,
+      "orders": 259,
+      "order_share_pct": 3.76,
+      "net_sales": 56888.0,
+      "gross_profit": 5799.87,
+      "gross_margin_pct": 10.2,
+      "aov": 219.64,
+      "avg_gp_per_order": 22.39,
+      "avg_items_per_order": 6.0,
+      "loss_lines": 185
+    }
+  ],
+  "q4_channels": [
+    {
+      "channel": "หน้าร้าน",
+      "orders": 5010,
+      "sales_share_pct": 73.77,
+      "net_sales": 1709844.1,
+      "gross_profit": 557023.47,
+      "gross_margin_pct": 32.58,
+      "aov": 341.29
+    },
+    {
+      "channel": "LINE",
+      "orders": 1019,
+      "sales_share_pct": 13.87,
+      "net_sales": 321531.9,
+      "gross_profit": 88593.33,
+      "gross_margin_pct": 27.55,
+      "aov": 315.54
+    },
+    {
+      "channel": "Online",
+      "orders": 658,
+      "sales_share_pct": 8.67,
+      "net_sales": 200934.6,
+      "gross_profit": 65690.3,
+      "gross_margin_pct": 32.69,
+      "aov": 305.37
+    },
+    {
+      "channel": "Unknown",
+      "orders": 206,
+      "sales_share_pct": 3.69,
+      "net_sales": 85625.35,
+      "gross_profit": 21907.4,
+      "gross_margin_pct": 25.59,
+      "aov": 415.66
+    }
+  ],
+  "q4_monthly_mix": [
+    {
+      "month": "2024-01",
+      "total": 250423.5,
+      "หน้าร้าน_sales": 215404.85,
+      "หน้าร้าน_pct": 86.02,
+      "Online_sales": 25545.9,
+      "Online_pct": 10.2,
+      "LINE_sales": 5052.65,
+      "LINE_pct": 2.02,
+      "Unknown_sales": 4420.1,
+      "Unknown_pct": 1.77
+    },
+    {
+      "month": "2024-02",
+      "total": 181978.6,
+      "หน้าร้าน_sales": 157197.0,
+      "หน้าร้าน_pct": 86.38,
+      "Online_sales": 10603.8,
+      "Online_pct": 5.83,
+      "LINE_sales": 9816.35,
+      "LINE_pct": 5.39,
+      "Unknown_sales": 4361.45,
+      "Unknown_pct": 2.4
+    },
+    {
+      "month": "2024-03",
+      "total": 156254.35,
+      "หน้าร้าน_sales": 119459.2,
+      "หน้าร้าน_pct": 76.45,
+      "Online_sales": 15060.5,
+      "Online_pct": 9.64,
+      "LINE_sales": 15192.6,
+      "LINE_pct": 9.72,
+      "Unknown_sales": 6542.05,
+      "Unknown_pct": 4.19
+    },
+    {
+      "month": "2024-04",
+      "total": 220451.1,
+      "หน้าร้าน_sales": 147483.4,
+      "หน้าร้าน_pct": 66.9,
+      "Online_sales": 19204.95,
+      "Online_pct": 8.71,
+      "LINE_sales": 15114.0,
+      "LINE_pct": 6.86,
+      "Unknown_sales": 38648.75,
+      "Unknown_pct": 17.53
+    },
+    {
+      "month": "2024-05",
+      "total": 230579.15,
+      "หน้าร้าน_sales": 193430.65,
+      "หน้าร้าน_pct": 83.89,
+      "Online_sales": 16425.9,
+      "Online_pct": 7.12,
+      "LINE_sales": 16436.7,
+      "LINE_pct": 7.13,
+      "Unknown_sales": 4285.9,
+      "Unknown_pct": 1.86
+    },
+    {
+      "month": "2024-06",
+      "total": 140111.35,
+      "หน้าร้าน_sales": 104875.2,
+      "หน้าร้าน_pct": 74.85,
+      "Online_sales": 15475.2,
+      "Online_pct": 11.04,
+      "LINE_sales": 17562.95,
+      "LINE_pct": 12.53,
+      "Unknown_sales": 2198.0,
+      "Unknown_pct": 1.57
+    },
+    {
+      "month": "2024-07",
+      "total": 206327.4,
+      "หน้าร้าน_sales": 167446.9,
+      "หน้าร้าน_pct": 81.16,
+      "Online_sales": 15796.6,
+      "Online_pct": 7.66,
+      "LINE_sales": 16641.4,
+      "LINE_pct": 8.07,
+      "Unknown_sales": 6442.5,
+      "Unknown_pct": 3.12
+    },
+    {
+      "month": "2024-08",
+      "total": 152489.8,
+      "หน้าร้าน_sales": 119076.75,
+      "หน้าร้าน_pct": 78.09,
+      "Online_sales": 9805.15,
+      "Online_pct": 6.43,
+      "LINE_sales": 21179.3,
+      "LINE_pct": 13.89,
+      "Unknown_sales": 2428.6,
+      "Unknown_pct": 1.59
+    },
+    {
+      "month": "2024-09",
+      "total": 160840.8,
+      "หน้าร้าน_sales": 109434.55,
+      "หน้าร้าน_pct": 68.04,
+      "Online_sales": 14698.25,
+      "Online_pct": 9.14,
+      "LINE_sales": 31570.7,
+      "LINE_pct": 19.63,
+      "Unknown_sales": 5137.3,
+      "Unknown_pct": 3.19
+    },
+    {
+      "month": "2024-10",
+      "total": 166281.6,
+      "หน้าร้าน_sales": 104754.3,
+      "หน้าร้าน_pct": 63.0,
+      "Online_sales": 20878.7,
+      "Online_pct": 12.56,
+      "LINE_sales": 37274.45,
+      "LINE_pct": 22.42,
+      "Unknown_sales": 3374.15,
+      "Unknown_pct": 2.03
+    },
+    {
+      "month": "2024-11",
+      "total": 207631.55,
+      "หน้าร้าน_sales": 118070.9,
+      "หน้าร้าน_pct": 56.87,
+      "Online_sales": 15314.2,
+      "Online_pct": 7.38,
+      "LINE_sales": 71962.85,
+      "LINE_pct": 34.66,
+      "Unknown_sales": 2283.6,
+      "Unknown_pct": 1.1
+    },
+    {
+      "month": "2024-12",
+      "total": 244566.75,
+      "หน้าร้าน_sales": 153210.4,
+      "หน้าร้าน_pct": 62.65,
+      "Online_sales": 22125.45,
+      "Online_pct": 9.05,
+      "LINE_sales": 63727.95,
+      "LINE_pct": 26.06,
+      "Unknown_sales": 5502.95,
+      "Unknown_pct": 2.25
+    }
+  ],
+  "q5_tiers": [
+    {
+      "segment": "Bronze",
+      "active_members": 854,
+      "orders": 2854,
+      "sales_share_pct": 38.9,
+      "net_sales": 901760.6,
+      "gross_profit": 269343.23,
+      "gross_margin_pct": 29.87,
+      "aov": 315.96,
+      "orders_per_member": 3.34,
+      "sales_per_member": 1055.93
+    },
+    {
+      "segment": "Non-Member (Walk-in)",
+      "active_members": 0,
+      "orders": 2389,
+      "sales_share_pct": 36.13,
+      "net_sales": 837436.5,
+      "gross_profit": 292041.0,
+      "gross_margin_pct": 34.87,
+      "aov": 350.54,
+      "orders_per_member": 0.0,
+      "sales_per_member": 0.0
+    },
+    {
+      "segment": "Silver",
+      "active_members": 374,
+      "orders": 1267,
+      "sales_share_pct": 15.2,
+      "net_sales": 352269.45,
+      "gross_profit": 102601.25,
+      "gross_margin_pct": 29.13,
+      "aov": 278.03,
+      "orders_per_member": 3.39,
+      "sales_per_member": 941.9
+    },
+    {
+      "segment": "Gold",
+      "active_members": 117,
+      "orders": 383,
+      "sales_share_pct": 9.77,
+      "net_sales": 226469.4,
+      "gross_profit": 69229.02,
+      "gross_margin_pct": 30.57,
+      "aov": 591.3,
+      "orders_per_member": 3.27,
+      "sales_per_member": 1935.64
+    }
+  ]
+}
