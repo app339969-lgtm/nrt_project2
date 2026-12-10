@@ -86,58 +86,63 @@
 
       <!-- Global Filter Bar (เกณฑ์ 3.5.3.3.2) -->
       <section class="filter-bar" aria-label="ตัวกรองข้อมูล">
-        <div class="filter-item">
-          <label for="f-month">เดือน (2024)</label>
-          <select id="f-month">
-            <option value="ALL">ทุกเดือน (ม.ค.–ธ.ค.)</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label for="f-branch">สาขา</label>
-          <select id="f-branch">
-            <option value="ALL">ทั้ง 5 สาขา</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label for="f-channel">ช่องทางขาย</label>
-          <select id="f-channel">
-            <option value="ALL">ทุกช่องทาง</option>
-            <option value="หน้าร้าน">หน้าร้าน</option>
-            <option value="LINE">LINE</option>
-            <option value="Online">Online</option>
-            <option value="Unknown">Unknown (ไม่ระบุ)</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label for="f-category">หมวดสินค้า</label>
-          <select id="f-category">
-            <option value="ALL">ทุกหมวดสินค้า</option>
-            <option value="ของใช้ส่วนตัว">ของใช้ส่วนตัว</option>
-            <option value="ของใช้ในบ้าน">ของใช้ในบ้าน</option>
-            <option value="อาหารแห้ง">อาหารแห้ง</option>
-            <option value="เครื่องปรุงรส">เครื่องปรุงรส</option>
-            <option value="เครื่องดื่ม">เครื่องดื่ม</option>
-            <option value="ขนมขบเคี้ยว">ขนมขบเคี้ยว</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label for="f-segment">กลุ่มลูกค้า</label>
-          <select id="f-segment">
-            <option value="ALL">ทุกกลุ่ม</option>
-            <option value="Bronze">Bronze</option>
-            <option value="Silver">Silver</option>
-            <option value="Gold">Gold</option>
-            <option value="Non-Member">Non-Member (Walk-in)</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label for="f-search">ค้นหา (รหัสบิล/สาขา)</label>
-          <input id="f-search" type="text" placeholder="เช่น ORD102143 หรือ B04" />
+        <div class="filter-inputs">
+          <div class="filter-item">
+            <label for="f-month">เดือน (2024)</label>
+            <select id="f-month">
+              <option value="ALL">ทุกเดือน (ม.ค.–ธ.ค.)</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="f-branch">สาขา</label>
+            <select id="f-branch">
+              <option value="ALL">ทั้ง 5 สาขา</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="f-channel">ช่องทางขาย</label>
+            <select id="f-channel">
+              <option value="ALL">ทุกช่องทาง</option>
+              <option value="หน้าร้าน">หน้าร้าน</option>
+              <option value="LINE">LINE</option>
+              <option value="Online">Online</option>
+              <option value="Unknown">Unknown (ไม่ระบุ)</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="f-category">หมวดสินค้า</label>
+            <select id="f-category">
+              <option value="ALL">ทุกหมวดสินค้า</option>
+              <option value="ของใช้ส่วนตัว">ของใช้ส่วนตัว</option>
+              <option value="ของใช้ในบ้าน">ของใช้ในบ้าน</option>
+              <option value="อาหารแห้ง">อาหารแห้ง</option>
+              <option value="เครื่องปรุงรส">เครื่องปรุงรส</option>
+              <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+              <option value="ขนมขบเคี้ยว">ขนมขบเคี้ยว</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="f-segment">กลุ่มลูกค้า</label>
+            <select id="f-segment">
+              <option value="ALL">ทุกกลุ่ม</option>
+              <option value="Bronze">Bronze</option>
+              <option value="Silver">Silver</option>
+              <option value="Gold">Gold</option>
+              <option value="Non-Member">Non-Member (Walk-in)</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="f-search">ค้นหา (รหัสบิล/สาขา)</label>
+            <input id="f-search" type="text" placeholder="เช่น ORD102143 หรือ B04" />
+          </div>
         </div>
         <div class="filter-actions">
-          <button id="btn-reset" type="button" class="btn">รีเซ็ตตัวกรอง</button>
-          <button id="btn-export-csv" type="button" class="btn btn-primary">ส่งออก CSV</button>
-          <button id="btn-print" type="button" class="btn">พิมพ์ / PDF</button>
+          <span class="filter-hint">ตัวกรองทำงานแบบเรียลไทม์ทุกหน้า</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-reset" type="button" class="btn">รีเซ็ตตัวกรอง</button>
+            <button id="btn-export-csv" type="button" class="btn btn-primary">ส่งออก CSV</button>
+            <button id="btn-print" type="button" class="btn">พิมพ์ / PDF</button>
+          </div>
         </div>
       </section>
 
@@ -508,6 +513,7 @@
     </div>
   </div>
 
+  <script src="data/clean/dashboard_bundle.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

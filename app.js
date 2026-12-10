@@ -90,10 +90,14 @@ async function loadData(simulateError = false) {
     if (simulateError) {
       throw new Error("จำลองข้อผิดพลาดการเชื่อมต่อเซิร์ฟเวอร์ (Simulated Network Error)");
     }
-    const res = await fetch("data/clean/dashboard_bundle.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.bundle = await res.json();
-    state.initialLoadMs = Math.round(performance.now() - t0);
+    if (window.NRMART_BUNDLE) {
+      state.bundle = window.NRMART_BUNDLE;
+    } else {
+      const res = await fetch("data/clean/dashboard_bundle.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.bundle = await res.json();
+    }
+    state.initialLoadMs = Math.max(1, Math.round(performance.now() - t0));
 
     populateFilterOptions();
     renderAuditAndQuality();
@@ -108,20 +112,24 @@ async function loadData(simulateError = false) {
 
 function populateFilterOptions() {
   const monthSel = $("f-month");
-  Object.entries(MONTH_LABELS).forEach(([k, label]) => {
-    const opt = document.createElement("option");
-    opt.value = k;
-    opt.textContent = `${label} 2024 (${k})`;
-    monthSel.appendChild(opt);
-  });
+  if (monthSel.options.length <= 1) {
+    Object.entries(MONTH_LABELS).forEach(([k, label]) => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = `${label} 2024 (${k})`;
+      monthSel.appendChild(opt);
+    });
+  }
 
   const brSel = $("f-branch");
-  state.bundle.branches.forEach((b) => {
-    const opt = document.createElement("option");
-    opt.value = b.branch_code;
-    opt.textContent = `${b.branch_code} — ${b.branch_name} (${b.province})`;
-    brSel.appendChild(opt);
-  });
+  if (brSel.options.length <= 1) {
+    state.bundle.branches.forEach((b) => {
+      const opt = document.createElement("option");
+      opt.value = b.branch_code;
+      opt.textContent = `${b.branch_code} — ${b.branch_name} (${b.province})`;
+      brSel.appendChild(opt);
+    });
+  }
 }
 
 /* ---------- Filtering Engine ---------- */
@@ -191,6 +199,13 @@ function resetFilters() {
 
 /* ---------- Chart Helpers ---------- */
 function renderChart(canvasId, config) {
+  if (typeof Chart === "undefined") {
+    const wrap = $(canvasId)?.parentElement;
+    if (wrap) {
+      wrap.innerHTML = `<div style="display:grid;place-items:center;height:100%;color:var(--text-muted);font-size:13px;text-align:center;padding:16px;">ไม่สามารถโหลดไลบรารีกราฟ (Chart.js) ในโหมดออฟไลน์ได้<br/>กรุณาเชื่อมต่ออินเทอร์เน็ตหรือดูตัวเลขสรุปในตารางด้านล่าง</div>`;
+    }
+    return;
+  }
   if (state.charts[canvasId]) {
     state.charts[canvasId].destroy();
   }

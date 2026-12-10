@@ -775,6 +775,11 @@ def main() -> None:
     with open(os.path.join(CLEAN_DIR, "dashboard_bundle.json"), "w", encoding="utf-8") as f:
         json.dump(dashboard_bundle, f, ensure_ascii=False, separators=(",", ":"))
 
+    with open(os.path.join(CLEAN_DIR, "dashboard_bundle.js"), "w", encoding="utf-8") as f:
+        f.write("window.NRMART_BUNDLE = ")
+        json.dump(dashboard_bundle, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+
     print(json.dumps(results["overall"], ensure_ascii=False, indent=2))
     print("AUDIT:", json.dumps(audit["tables"], ensure_ascii=False, indent=2))
 
