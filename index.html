@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR Mart — แดชบอร์ดวิเคราะห์ข้อมูลผู้บริหาร ปี 2568</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- 1. Login Screen (เกณฑ์ 3.5.5) -->
+  <section id="login-screen" class="login-overlay">
+    <div class="login-card">
+      <div class="brand-badge">NR Mart Analytics • ปวช. ระดับชาติ</div>
+      <h1>ระบบแดชบอร์ดวางแผนงบปี 2568</h1>
+      <p class="login-subtitle">เข้าสู่ระบบเพื่อตรวจสอบข้อมูลยอดขาย กำไรขั้นต้น ฤดูกาล ส่วนลด และคุณภาพข้อมูล 4 มิติ</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">ชื่อผู้ใช้ (Username)</label>
+          <input id="username" type="text" value="judge" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="password">รหัสผ่าน (Password)</label>
+          <input id="password" type="password" value="nrmart2024" required autocomplete="current-password" />
+        </div>
+        <p id="login-error" class="pill pill-red hidden">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ใช้ judge / nrmart2024)</p>
+        <button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ</button>
+      </form>
+
+      <div class="demo-box">
+        <strong>บัญชีทดสอบสำหรับกรรมการ (Demo Credentials):</strong><br />
+        Username: <code>judge</code> &nbsp;|&nbsp; Password: <code>nrmart2024</code><br />
+        สิทธิ์: ผู้บริหาร / คณะกรรมการ (ดูได้ทุกหน้า + กรอง + ส่งออก CSV)
+        <button id="demo-login-btn" type="button" class="btn btn-success btn-block" style="margin-top:10px;">
+          คลิกเพื่อเข้าสู่ระบบด้วยบัญชีทดสอบทันที
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Main Application Shell -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-area">
+          <div class="brand-logo">NR</div>
+          <div>
+            <p class="brand-title">NR Mart Executive Dashboard (งบปี 2568)</p>
+            <div class="brand-meta">
+              แหล่งข้อมูล: POS 3 ระบบ (Cleaned) • <strong>ข้อมูลถึง: 2024-12-31 23:59 น.</strong>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-quick-guide" type="button" class="btn">คู่มือย่อ (Quick Guide)</button>
+          <button id="btn-sim-error" type="button" class="btn btn-danger-outline" title="ทดสอบสถานะ Error State ตามเกณฑ์ 3.5.4.2">ทดสอบ Error</button>
+          <button id="btn-logout" type="button" class="btn">ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="เมนูหลัก">
+        <button class="nav-tab active" data-view="overview">1. ภาพรวม (Overview)</button>
+        <button class="nav-tab" data-view="branches">2. สาขา &amp; พื้นที่ (Q1)</button>
+        <button class="nav-tab" data-view="seasonality">3. ฤดูกาล &amp; การกระจาย (Q2)</button>
+        <button class="nav-tab" data-view="discounts">4. ส่วนลด &amp; ช่องทาง (Q3–Q4)</button>
+        <button class="nav-tab" data-view="customers">5. ลูกค้า &amp; ตารางบิล (Q5)</button>
+        <button class="nav-tab" data-view="quality">6. คุณภาพข้อมูล 4 มิติ (ระดับชาติ)</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- Breadcrumb Bar (เกณฑ์ 3.5.4.1.3) -->
+      <div class="breadcrumb-bar">
+        <div class="breadcrumb-links">
+          <button type="button" id="crumb-home">หน้าแรก (Overview)</button>
+          <span id="crumb-sep" class="hidden">/</span>
+          <span id="crumb-current"></span>
+        </div>
+        <div id="active-filter-summary">แสดงข้อมูลทั้งหมดปี 2024 (6,893 บิล)</div>
+      </div>
+
+      <!-- Global Filter Bar (เกณฑ์ 3.5.3.3.2) -->
+      <section class="filter-bar" aria-label="ตัวกรองข้อมูล">
+        <div class="filter-item">
+          <label for="f-month">เดือน (2024)</label>
+          <select id="f-month">
+            <option value="ALL">ทุกเดือน (ม.ค.–ธ.ค.)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="f-branch">สาขา</label>
+          <select id="f-branch">
+            <option value="ALL">ทั้ง 5 สาขา</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="f-channel">ช่องทางขาย</label>
+          <select id="f-channel">
+            <option value="ALL">ทุกช่องทาง</option>
+            <option value="หน้าร้าน">หน้าร้าน</option>
+            <option value="LINE">LINE</option>
+            <option value="Online">Online</option>
+            <option value="Unknown">Unknown (ไม่ระบุ)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="f-category">หมวดสินค้า</label>
+          <select id="f-category">
+            <option value="ALL">ทุกหมวดสินค้า</option>
+            <option value="ของใช้ส่วนตัว">ของใช้ส่วนตัว</option>
+            <option value="ของใช้ในบ้าน">ของใช้ในบ้าน</option>
+            <option value="อาหารแห้ง">อาหารแห้ง</option>
+            <option value="เครื่องปรุงรส">เครื่องปรุงรส</option>
+            <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+            <option value="ขนมขบเคี้ยว">ขนมขบเคี้ยว</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="f-segment">กลุ่มลูกค้า</label>
+          <select id="f-segment">
+            <option value="ALL">ทุกกลุ่ม</option>
+            <option value="Bronze">Bronze</option>
+            <option value="Silver">Silver</option>
+            <option value="Gold">Gold</option>
+            <option value="Non-Member">Non-Member (Walk-in)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="f-search">ค้นหา (รหัสบิล/สาขา)</label>
+          <input id="f-search" type="text" placeholder="เช่น ORD102143 หรือ B04" />
+        </div>
+        <div class="filter-actions">
+          <button id="btn-reset" type="button" class="btn">รีเซ็ตตัวกรอง</button>
+          <button id="btn-export-csv" type="button" class="btn btn-primary">ส่งออก CSV</button>
+          <button id="btn-print" type="button" class="btn">พิมพ์ / PDF</button>
+        </div>
+      </section>
+
+      <!-- UI States: Loading / Empty / Error (เกณฑ์ 3.5.4.2) -->
+      <div id="state-loading" class="hidden">
+        <div class="skeleton-grid">
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+        </div>
+      </div>
+
+      <div id="state-empty" class="state-box hidden">
+        <h3>ไม่พบข้อมูลที่ตรงกับเงื่อนไขตัวกรอง</h3>
+        <p style="color:var(--text-muted);">กรุณาลองเปลี่ยนเดือน สาขา ช่องทาง หรือล้างคำค้นหาเพื่อให้แสดงผลลัพธ์อีกครั้ง</p>
+        <button id="btn-empty-reset" type="button" class="btn btn-primary">ล้างตัวกรองทั้งหมด</button>
+      </div>
+
+      <div id="state-error" class="state-box error hidden">
+        <h3>เกิดข้อผิดพลาดในการโหลดหรือประมวลผลข้อมูล</h3>
+        <p id="error-message">ระบบไม่สามารถดึงข้อมูลชุดล่าสุดได้ กรุณาตรวจสอบไฟล์ข้อมูลหรือกดลองใหม่</p>
+        <button id="btn-retry" type="button" class="btn btn-primary">ลองใหม่อีกครั้ง (Retry)</button>
+      </div>
+
+      <!-- Views Container -->
+      <div id="views-container">
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-panel">
+          <div class="kpi-grid" id="kpi-cards"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">ยอดขายสุทธิและกำไรขั้นต้นรายสาขา</h2>
+                  <p class="card-subtitle">คลิกที่ปุ่มเจาะลึกเพื่อดูประสิทธิภาพต่อพื้นที่ (ตร.ม.)</p>
+                </div>
+                <button type="button" class="btn" data-goto="branches">เจาะลึกสาขา →</button>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-ov-branch"></canvas></div>
+              <div class="insight-strip" id="ins-ov-branch"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">แนวโน้มยอดขายและกำไรขั้นต้นรายเดือน (2024)</h2>
+                  <p class="card-subtitle">แสดงช่วงพีกและช่วงโลว์ตลอด 12 เดือน</p>
+                </div>
+                <button type="button" class="btn" data-goto="seasonality">เจาะลึกฤดูกาล →</button>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-ov-monthly"></canvas></div>
+              <div class="insight-strip" id="ins-ov-monthly"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">สรุปข้อค้นพบสำคัญ 5 ประการ (Executive Key Insights)</h2>
+                <p class="card-subtitle">ข้อเสนอแนะเชิงกลยุทธ์เพื่อวางแผนงบประมาณปี 2568 (อ้างอิงตัวเลขจริงหลังทำความสะอาด)</p>
+              </div>
+            </div>
+            <div id="ov-insights-list" style="display:grid; gap:10px; font-size:13.5px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: BRANCHES (Q1) -->
+        <section id="view-branches" class="view-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">เปรียบเทียบยอดขายสุทธิ vs กำไรขั้นต้น (5 สาขา)</h2>
+                  <p class="card-subtitle">หน่วย: บาท | เรียงตามยอดขายสุทธิจากมากไปน้อย</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-br-bar"></canvas></div>
+              <div class="insight-strip" id="ins-br-bar"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">ความสัมพันธ์: พื้นที่สาขา (ตร.ม.) vs อัตรากำไรขั้นต้น (%)</h2>
+                  <p class="card-subtitle">Scatter Plot แสดงความคุ้มค่าพื้นที่และจุดผิดปกติของสาขา</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-br-scatter"></canvas></div>
+              <div class="insight-strip" id="ins-br-scatter"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ตารางเปรียบเทียบประสิทธิภาพรายสาขา</h2>
+                <p class="card-subtitle">ตัวเลขตรงกับกราฟ 100% (ยอดขายต่อ ตร.ม. = ยอดขายสุทธิ ÷ พื้นที่ขาย)</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-branches">
+                <thead>
+                  <tr>
+                    <th>รหัส</th>
+                    <th>สาขา</th>
+                    <th>จังหวัด</th>
+                    <th class="num">พื้นที่ (ตร.ม.)</th>
+                    <th class="num">จำนวนบิล</th>
+                    <th class="num">ยอดขายสุทธิ (฿)</th>
+                    <th class="num">กำไรขั้นต้น (฿)</th>
+                    <th class="num">Margin %</th>
+                    <th class="num">AOV (฿)</th>
+                    <th class="num">ยอดขาย/ตร.ม. (฿)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SEASONALITY & DISTRIBUTIONS (Q2 + Rubric 3.5.2.1.3) -->
+        <section id="view-seasonality" class="view-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">การกระจายยอดซื้อต่อบิล (Histogram of Order Value)</h2>
+                  <p class="card-subtitle">กราฟการกระจายตัวที่ 1: แสดงช่วงยอดซื้อที่ลูกค้าใช้จ่ายบ่อยที่สุด</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-dist-aov"></canvas></div>
+              <div class="insight-strip" id="ins-dist-aov"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">การกระจายอัตรากำไรขั้นต้นตามระดับส่วนลด (Min–Median–Max)</h2>
+                  <p class="card-subtitle">กราฟการกระจายตัวที่ 2: ช่วง Margin % และความเสี่ยงขาดทุนของแต่ละระดับส่วนลด</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-dist-margin"></canvas></div>
+              <div class="insight-strip" id="ins-dist-margin"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ยอดขายรายหมวดสินค้า (6 หมวด) และจุดพีกตามฤดูกาล</h2>
+                <p class="card-subtitle">เปรียบเทียบยอดขาย กำไร และเดือนพีก/เดือนโลว์ของแต่ละหมวดสินค้า</p>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="chart-cat-bar"></canvas></div>
+            <div class="insight-strip" id="ins-cat-bar"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: DISCOUNTS & CHANNELS (Q3 & Q4) -->
+        <section id="view-discounts" class="view-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">ความคุ้มค่านโยบายส่วนลด: AOV vs Gross Margin %</h2>
+                  <p class="card-subtitle">เปรียบเทียบยอดซื้อเฉลี่ยต่อบิลและอัตรากำไรในแต่ละระดับส่วนลด</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-disc-impact"></canvas></div>
+              <div class="insight-strip" id="ins-disc-impact"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">สัดส่วนช่องทางขายรายเดือน (100% Stacked Channel Mix)</h2>
+                  <p class="card-subtitle">การเปลี่ยนแปลงของ หน้าร้าน / LINE / Online ตลอด 12 เดือน</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-chan-mix"></canvas></div>
+              <div class="insight-strip" id="ins-chan-mix"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ตารางวิเคราะห์ความคุ้มค่าส่วนลดรายระดับ</h2>
+                <p class="card-subtitle">สังเกตจำนวนรายการที่ขาดทุน (Gross Profit &lt; 0) ที่ระดับส่วนลด 15% และ 20%</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-discounts">
+                <thead>
+                  <tr>
+                    <th>ระดับส่วนลด</th>
+                    <th class="num">จำนวนบิล</th>
+                    <th class="num">ยอดขายสุทธิ (฿)</th>
+                    <th class="num">กำไรขั้นต้น (฿)</th>
+                    <th class="num">Margin %</th>
+                    <th class="num">AOV (฿)</th>
+                    <th class="num">กำไรเฉลี่ย/บิล (฿)</th>
+                    <th class="num">บิลที่มีรายการขาดทุน</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: CUSTOMERS & DETAIL TABLE (Q5) -->
+        <section id="view-customers" class="view-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">ยอดขายและกำไรขั้นต้นตามกลุ่มลูกค้า</h2>
+                  <p class="card-subtitle">เปรียบเทียบสมาชิก (Bronze/Silver/Gold) กับลูกค้าทั่วไป (Non-Member)</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="chart-cust-seg"></canvas></div>
+              <div class="insight-strip" id="ins-cust-seg"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">ตารางสรุปกลุ่มลูกค้าเป้าหมาย</h2>
+                  <p class="card-subtitle">ใช้ประกอบการวางแผนงบการตลาดปี 2568</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="tbl-segments">
+                  <thead>
+                    <tr>
+                      <th>กลุ่มลูกค้า</th>
+                      <th class="num">จำนวนบิล</th>
+                      <th class="num">ยอดขายสุทธิ (฿)</th>
+                      <th class="num">กำไรขั้นต้น (฿)</th>
+                      <th class="num">Margin %</th>
+                      <th class="num">AOV (฿)</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">ตารางรายละเอียดคำสั่งซื้อ (แสดงสูงสุด 100 บิลล่าสุดตามตัวกรอง)</h2>
+                <p class="card-subtitle">คลิกหัวตารางเพื่อเรียงลำดับ หรือกด "ส่งออก CSV" เพื่อดาวน์โหลดทั้งหมดที่กรอง</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-orders">
+                <thead>
+                  <tr>
+                    <th data-sort="id">Order ID ↕</th>
+                    <th data-sort="dt">วันที่ ↕</th>
+                    <th data-sort="b">สาขา ↕</th>
+                    <th data-sort="ch">ช่องทาง ↕</th>
+                    <th data-sort="s">กลุ่มลูกค้า ↕</th>
+                    <th class="num" data-sort="d">ส่วนลด% ↕</th>
+                    <th class="num" data-sort="ns">ยอดสุทธิ (฿) ↕</th>
+                    <th class="num" data-sort="gp">กำไรขั้นต้น (฿) ↕</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: NATIONAL 4D DATA QUALITY & DATA DICTIONARY -->
+        <section id="view-quality" class="view-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">รายงานตรวจสอบคุณภาพข้อมูล 4 มิติ (ภารกิจระดับชาติ) — ก่อนและหลังทำความสะอาด</h2>
+                <p class="card-subtitle">ตรวจสอบจากข้อมูลดิบ POS เก่า 3 ระบบ (ตัดยอด 2024-12-31 23:59 น.)</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-audit">
+                <thead>
+                  <tr>
+                    <th>ตาราง</th>
+                    <th class="num">แถวก่อนทำ (Raw)</th>
+                    <th class="num">แถวหลังทำ (Clean)</th>
+                    <th>ประเด็นที่ตรวจพบและแก้ไข (4 มิติ)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="insight-strip" style="margin-top:14px;">
+              <div><strong>ข้อเสนอแนะต่อฝ่ายไอที (Preventive Controls):</strong></div>
+              <div>1. บังคับ Dropdown/Lookup สำหรับ <code>channel</code>, <code>category</code>, <code>province</code>, <code>gender</code> แทน Free Text (แก้ปัญหาสะกด 13–18 แบบ)</div>
+              <div>2. กำหนดมาตรฐานเวลา ISO-8601 (ค.ศ. UTC+7) ลดความสับสนปี พ.ศ. (1,035 บิล) และบล็อกวันที่เกิน Cutoff</div>
+              <div>3. กำหนด Constraint <code>DECIMAL</code> สำหรับราคา (แก้ <code>฿</code>/ข้อความ 1,117 รายการ), <code>discount_pct</code> ช่วง 0–100 และแยกบิลคืนสินค้าออกจาก <code>qty &lt;= 0</code></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">พจนานุกรมข้อมูล (Data Dictionary — Cleaned Schema)</h2>
+                <p class="card-subtitle">คำอธิบายฟิลด์ ชนิดข้อมูล หน่วย และกฎการคำนวณมาตรฐาน</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ตาราง</th>
+                    <th>คอลัมน์</th>
+                    <th>ชนิด</th>
+                    <th>คำอธิบาย / หน่วย / กฎการทำความสะอาด</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>orders_clean</td><td><code>order_id</code></td><td>String (PK)</td><td>รหัสคำสั่งซื้อไม่ซ้ำ (ตัดซ้ำออก 68 บิล)</td></tr>
+                  <tr><td>orders_clean</td><td><code>order_datetime</code></td><td>Datetime</td><td>วันเวลา ค.ศ. ISO-8601 (แปลง พ.ศ. 1,035 บิล, ตัดเกิน Cutoff 15 บิล)</td></tr>
+                  <tr><td>orders_clean</td><td><code>branch_code</code></td><td>String (FK)</td><td>รหัสสาขา B01–B05 (แก้พิมพ์เล็ก 50 บิล, ตัด B06 ออก 12 บิล)</td></tr>
+                  <tr><td>orders_clean</td><td><code>customer_id</code></td><td>String (FK)</td><td>รหัสสมาชิก หรือ <code>GUEST</code> สำหรับ Walk-in (2,349 บิล) และ Orphan (40 บิล)</td></tr>
+                  <tr><td>orders_clean</td><td><code>channel</code></td><td>Category</td><td>หน้าร้าน / LINE / Online / Unknown (รวมจาก 13 รูปแบบ)</td></tr>
+                  <tr><td>orders_clean</td><td><code>discount_pct</code></td><td>Float (%)</td><td>ส่วนลดระดับบิล 0.0–20.0% (แก้หน่วยทศนิยม 0.05–0.2 จำนวน 99 บิล)</td></tr>
+                  <tr><td>order_items_clean</td><td><code>qty</code></td><td>Integer</td><td>จำนวนชิ้นที่ซื้อ (&gt; 0; ตัดแถวติดลบ 30 รายการ)</td></tr>
+                  <tr><td>order_items_clean</td><td><code>unit_price</code></td><td>Float (฿)</td><td>ราคาต่อหน่วย (ล้าง ฿/บาท 1,117 รายการ, เติมจาก list_price 418 รายการ)</td></tr>
+                  <tr><td>order_items_clean</td><td><code>net_sales</code></td><td>Float (฿)</td><td><code>qty × unit_price × (1 - discount_pct / 100)</code></td></tr>
+                  <tr><td>order_items_clean</td><td><code>gross_profit</code></td><td>Float (฿)</td><td><code>net_sales - (qty × cost_price)</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer Performance Telemetry (เกณฑ์ 3.5.6) -->
+    <footer class="footer-bar">
+      <div>NR Mart Executive Dashboard • ชุดข้อมูลตัดยอดถึง 2024-12-31 23:59 น. (Cleaned &amp; Verified)</div>
+      <div id="perf-telemetry">Initial Load: -- ms | Filter Latency: -- ms</div>
+    </footer>
+  </div>
+
+  <!-- Quick Guide Modal (เกณฑ์ 3.5.5) -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 class="card-title">คู่มือการใช้งานแบบสั้น (Quick Guide สำหรับกรรมการ)</h2>
+        <button id="btn-close-guide" type="button" class="btn">ปิด</button>
+      </div>
+      <ol style="padding-left:20px; font-size:14px; display:grid; gap:8px;">
+        <li><strong>โครงสร้าง Overview → Detail:</strong> หน้าแรกแสดง KPI หลักทั้งบริษัท คลิกที่การ์ด KPI หรือปุ่ม <em>เจาะลึก →</em> เพื่อไปยังคำตอบผู้บริหารแต่ละข้อได้ภายใน 1–2 คลิก</li>
+        <li><strong>ตัวกรองแบบเรียลไทม์ (Global Filters):</strong> เลือกกรองตามเดือน สาขา ช่องทาง หมวดสินค้า กลุ่มลูกค้า หรือค้นหารหัสบิล ตัวเลข กราฟ และตารางทุกส่วนจะอัปเดตตรงกันทันที</li>
+        <li><strong>ส่งออกและพิมพ์ (Export):</strong> กด <em>ส่งออก CSV</em> เพื่อดาวน์โหลดข้อมูลบิลที่กรองอยู่ หรือกด <em>พิมพ์ / PDF</em> เพื่อบันทึกเป็นรายงาน</li>
+        <li><strong>การสื่อสารผล (What → So What → Now What):</strong> ใต้กราฟหลักทุกตัวจะมีกรอบสรุปผล ความหมาย และข้อเสนอแนะเชิงตัดสินใจกำกับไว้</li>
+        <li><strong>ตรวจสอบคุณภาพข้อมูล (ระดับชาติ):</strong> เปิดแท็บ <em>6. คุณภาพข้อมูล 4 มิติ</em> เพื่อดูรายงาน Before–After, Data Dictionary และข้อเสนอแนะต่อฝ่ายไอที</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

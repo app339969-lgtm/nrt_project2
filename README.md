@@ -30,9 +30,13 @@
 
 ```text
 C:\ap2\
+├── index.html                # เว็บแดชบอร์ดผู้บริหาร (Overview → Detail + Login + Quick Guide)
+├── styles.css                # ธีม Executive Modern Light (คอนทราสต์สูง + Print/PDF)
+├── app.js                    # Interactive Filter Engine + Chart.js + CSV Export + UI States
+├── vercel.json               # Config สำหรับ Deploy ออนไลน์บน Vercel
 ├── data\
 │   ├── raw\                  # ไฟล์ CSV ดิบต้นฉบับทั้ง 5 ไฟล์
-│   └── clean\                # ไฟล์ CSV ที่ทำความสะอาดแล้ว + analysis_results.json
+│   └── clean\                # ไฟล์ CSV สะอาด + analysis_results.json + dashboard_bundle.json
 ├── scripts\
 │   └── clean_and_analyze.py  # สคริปต์ Python ทำซ้ำได้ (Audit + Clean + EDA)
 ├── docs\
@@ -42,7 +46,18 @@ C:\ap2\
 └── README.md
 ```
 
-### วิธีรันสคริปต์ซ้ำ (Reproducibility)
-```powershell
-python scripts/clean_and_analyze.py
-```
+### บัญชีทดสอบสำหรับกรรมการ (Demo Credentials)
+- **Username:** `judge`
+- **Password:** `nrmart2024` (หรือกดปุ่ม **"เข้าสู่ระบบด้วยบัญชีทดสอบทันที"** บนหน้าแรก)
+
+### วิธีรันและ Deploy
+1. **Deploy บน Vercel (ออนไลน์):** เชื่อมต่อ repository `https://github.com/app339969-lgtm/nrt_project2.git` กับ Vercel (Framework Preset: `Other`, ไม่ต้องตั้ง Build Command)
+2. **รันบนเครื่อง (แผนสำรองออฟไลน์):**
+   ```powershell
+   python -m http.server 8080
+   ```
+   แล้วเปิดเบราว์เซอร์ไปที่ `http://localhost:8080`
+3. **รันสคริปต์ทำความสะอาดข้อมูลซ้ำ:**
+   ```powershell
+   python scripts/clean_and_analyze.py
+   ```

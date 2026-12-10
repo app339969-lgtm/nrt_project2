@@ -718,6 +718,63 @@ def main() -> None:
     with open(os.path.join(CLEAN_DIR, "analysis_results.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
+    # Build compact interactive bundle for web dashboard
+    order_rollup: dict[str, dict[str, Any]] = {}
+    for it in clean_items:
+        oid = it["order_id"]
+        o = seen_orders[oid]
+        cat = seen_prod[it["product_id"]]["category"]
+        if oid not in order_rollup:
+            cid = o["customer_id"]
+            seg = "Non-Member" if cid == "GUEST" else seen_cust[cid]["member_tier"]
+            order_rollup[oid] = {
+                "id": oid,
+                "dt": o["order_date"],
+                "m": o["order_month"],
+                "b": o["branch_code"],
+                "ch": o["channel"],
+                "pm": o["payment_method"],
+                "d": o["discount_pct"],
+                "s": seg,
+                "ns": 0.0,
+                "gp": 0.0,
+                "q": 0,
+                "ll": 0,
+                "cats": collections.defaultdict(lambda: [0.0, 0.0, 0]),
+            }
+        rec = order_rollup[oid]
+        rec["ns"] += it["net_sales"]
+        rec["gp"] += it["gross_profit"]
+        rec["q"] += it["qty"]
+        if it["gross_profit"] < 0:
+            rec["ll"] += 1
+        rec["cats"][cat][0] += it["net_sales"]
+        rec["cats"][cat][1] += it["gross_profit"]
+        rec["cats"][cat][2] += it["qty"]
+
+    compact_orders = []
+    for rec in order_rollup.values():
+        rec["ns"] = round(rec["ns"], 2)
+        rec["gp"] = round(rec["gp"], 2)
+        rec["cats"] = {
+            k: [round(v[0], 2), round(v[1], 2), v[2]]
+            for k, v in rec["cats"].items()
+        }
+        compact_orders.append(rec)
+
+    dashboard_bundle = {
+        "meta": {
+            "cutoff": "2024-12-31 23:59",
+            "generated_at": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        },
+        "branches": clean_branches,
+        "audit": audit["tables"],
+        "overall": results["overall"],
+        "orders": compact_orders,
+    }
+    with open(os.path.join(CLEAN_DIR, "dashboard_bundle.json"), "w", encoding="utf-8") as f:
+        json.dump(dashboard_bundle, f, ensure_ascii=False, separators=(",", ":"))
+
     print(json.dumps(results["overall"], ensure_ascii=False, indent=2))
     print("AUDIT:", json.dumps(audit["tables"], ensure_ascii=False, indent=2))
 
