@@ -13,6 +13,7 @@
 | [03_eda_executive_summary.md](docs/03_eda_executive_summary.md) | **รายงาน EDA และคำตอบผู้บริหาร 5 ข้อ** — KPIs, สาขา, ฤดูกาล, ส่วนลด, ช่องทางขาย, ลูกค้า และ 5 Key Insights |
 | [04_web_guide_infographic_slides.md](docs/04_web_guide_infographic_slides.md) | **คู่มือเว็บ อินโฟกราฟิก 1 หน้า และโครงสไลด์ 10 นาที** — บัญชีทดสอบ, โครงอินโฟกราฟิก, สคริปต์สไลด์ตามเกณฑ์รายการที่ 59 |
 | [05_user_manual.md](docs/05_user_manual.md) | **คู่มือการใช้งานระบบฉบับย่อ (User Manual)** — ใช้คู่กับ [infographic.html](infographic.html) (อินโฟกราฟิก 1 หน้า A4 พิมพ์เป็น PDF ได้) |
+| [06_presentation_script.md](docs/06_presentation_script.md) | **สคริปต์นำเสนอ 10 นาที (2 คน) และคลัง Q&A** — ใช้คู่กับ [presentation.html](presentation.html) (สไลด์เว็บ 16:9 พรีเซนต์ได้ทันที) |
 
 ---
 

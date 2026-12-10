@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NR Mart — สไลด์นำเสนอผลงาน 10 นาที (งบปี 2568)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --slide-bg: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .deck-controls {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: #334155; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); }
+    .btn-primary:hover { background: #1e40af; }
+
+    .stage {
+      width: 100%;
+      max-width: 1120px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: var(--slide-bg);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 28px 36px 20px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .tag-green { background: var(--green-soft); color: var(--green); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+
+    h1.slide-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px 0;
+      min-height: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-card.green { border-top-color: var(--green); }
+    .stat-card.amber { border-top-color: var(--amber); }
+    .stat-card.red { border-top-color: var(--red); }
+
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; margin: 4px 0; color: var(--text); }
+    .stat-sub { font-size: 11.5px; color: var(--muted); }
+
+    .chart-box {
+      position: relative;
+      height: 315px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .bullet-panel {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bullet-item {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--blue);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      font-size: 13.5px;
+    }
+
+    .bullet-item.green { border-left-color: var(--green); }
+    .bullet-item.red { border-left-color: var(--red); }
+    .bullet-item.amber { border-left-color: var(--amber); }
+
+    .bullet-item strong { display: block; margin-bottom: 2px; font-size: 14px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { background: var(--surface-alt); font-weight: 700; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .hero-slide {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+      color: #ffffff;
+    }
+
+    .hero-slide .slide-top { border-bottom-color: rgba(255,255,255,0.2); }
+    .hero-slide h1.slide-title { color: #ffffff; font-size: 32px; }
+    .hero-slide .slide-foot { border-top-color: rgba(255,255,255,0.2); color: #cbd5e1; }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .notes-panel {
+      width: 100%;
+      max-width: 1120px;
+      margin-top: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    @page { size: landscape; margin: 0; }
+    @media print {
+      body { background: #ffffff; padding: 0; display: block; }
+      .deck-controls, .notes-panel { display: none !important; }
+      .stage { max-width: none; aspect-ratio: auto; }
+      .slide {
+        display: flex !important;
+        width: 100vw;
+        height: 100vh;
+        box-shadow: none;
+        border-radius: 0;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-controls">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <a href="index.html" class="btn">← กลับแดชบอร์ด</a>
+      <span id="slide-counter" style="font-weight:700;">สไลด์ 1 / 10</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn" id="btn-prev">◀ ก่อนหน้า (←)</button>
+      <button type="button" class="btn btn-primary" id="btn-next">ถัดไป (→) ▶</button>
+      <button type="button" class="btn" id="btn-notes">สคริปต์พูด (N)</button>
+      <button type="button" class="btn" id="btn-fs">เต็มจอ (F)</button>
+      <button type="button" class="btn" onclick="window.print()">พิมพ์ / PDF</button>
+    </div>
+  </div>
+
+  <main class="stage">
+    <!-- SLIDE 1: PROBLEM / GOAL -->
+    <section class="slide hero-slide active" data-note="[ผู้พูด A — 0:45 น.] สวัสดีคณะกรรมการครับ ทีมของเราวิเคราะห์ข้อมูลของ NR Mart ร้านค้าปลีกชุมชน 5 สาขาในบุรีรัมย์ นครราชสีมา และสุรินทร์ เพื่อวางแผนงบปี 2568 โดยโจทย์สำคัญคือข้อมูลถูกส่งออกมาจาก POS เก่า 3 ระบบที่รวมกันโดยยังไม่ตรวจสอบครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag" style="background:rgba(255,255,255,0.2); color:#fff;">ช่วงที่ 1: ปัญหาและเป้าหมาย (Problem &amp; Goal)</span>
+          <h1 class="slide-title">NR Mart: เปลี่ยนข้อมูล POS เก่า 3 ระบบ สู่การวางแผนงบปี 2568</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="stat-card" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#fff;">
+            <div class="stat-label" style="color:#cbd5e1;">ขอบเขตธุรกิจ</div>
+            <div class="stat-val" style="color:#fff;">5 สาขา</div>
+            <div class="stat-sub" style="color:#cbd5e1;">บุรีรัมย์ • นครราชสีมา • สุรินทร์</div>
+          </div>
+          <div class="stat-card green" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#fff;">
+            <div class="stat-label" style="color:#cbd5e1;">ข้อมูลดิบตั้งต้น</div>
+            <div class="stat-val" style="color:#fff;">5 ตาราง</div>
+            <div class="stat-sub" style="color:#cbd5e1;">6,989 บิล / 21,052 รายการ</div>
+          </div>
+          <div class="stat-card amber" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#fff;">
+            <div class="stat-label" style="color:#cbd5e1;">ปัญหาหลักของข้อมูล</div>
+            <div class="stat-val" style="color:#fff;">POS 3 ระบบ</div>
+            <div class="stat-sub" style="color:#cbd5e1;">ปี พ.ศ., ซ้ำซ้อน, หน่วยผิด, ค่าว่าง</div>
+          </div>
+          <div class="stat-card" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.2); color:#fff;">
+            <div class="stat-label" style="color:#cbd5e1;">เป้าหมายส่งมอบ</div>
+            <div class="stat-val" style="color:#fff;">5 คำถามหลัก</div>
+            <div class="stat-sub" style="color:#cbd5e1;">แดชบอร์ดออนไลน์ + รายงาน 4 มิติ</div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.1); border-radius:12px; padding:14px 18px; font-size:15px;">
+          <strong>คำถามผู้บริหารที่ต้องตอบให้ได้:</strong> (1) สาขาใดดี/ต้องปรับปรุง (2) ฤดูกาลและช่วงพีก (3) ความคุ้มค่าของส่วนลด (4) แนวโน้มช่องทางขาย (5) กลุ่มลูกค้าที่ควรลงทุนเพิ่ม
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>NR Mart Analytics Team • ทักษะการวิเคราะห์ข้อมูล ปวช. • ข้อมูลถึง: 2024-12-31 23:59 น.</span>
+        <span>สไลด์ 1 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: METHOD (4D DATA QUALITY) -->
+    <section class="slide" data-note="[ผู้พูด A — 1:30 น.] ในขั้นตอนวิธีทำและภารกิจระดับชาติ เราตรวจสอบคุณภาพข้อมูลครบทั้ง 4 มิติก่อนวิเคราะห์ครับ เช่น ตัดบิลซ้ำ 68 บิล แปลงปี พ.ศ. 1,035 บิล ล้างสัญลักษณ์บาท 1,117 รายการ และตัดสาขาผี B06 ออก 12 บิล ทำให้ได้ชุดข้อมูลสะอาดที่ตรวจสอบย้อนกลับได้ 100%">
+      <div class="slide-top">
+        <div>
+          <span class="tag tag-green">ช่วงที่ 2: วิธีทำและคุณภาพข้อมูล 4 มิติ (ภารกิจระดับชาติ)</span>
+          <h1 class="slide-title">ตรวจและทำความสะอาดข้อมูล 4 มิติ ก่อนนำไปวิเคราะห์ (Before–After)</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>ตาราง</th>
+              <th class="num">ก่อนทำ (Raw)</th>
+              <th class="num">หลังทำ (Clean)</th>
+              <th>ประเด็นที่ตรวจพบและแก้ไขใน 4 มิติ (Completeness, Accuracy, Consistency, Timeliness)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>orders.csv</strong></td><td class="num">6,989</td><td class="num">6,894</td><td>ลบ <code>order_id</code> ซ้ำ <strong>68</strong>, แปลงปี พ.ศ. <strong>1,035</strong>, ตัดเกิน Cutoff <strong>15</strong>, ตัดสาขา B06 <strong>12</strong>, แก้ส่วนลดทศนิยม <strong>99</strong></td></tr>
+            <tr><td><strong>order_items.csv</strong></td><td class="num">21,052</td><td class="num">20,905</td><td>ล้าง <code>฿/บาท</code> <strong>1,117</strong>, เติมราคาว่าง <strong>418</strong>, ตัด Orphan <strong>117</strong>, ตัด <code>qty &lt;= 0</code> จำนวน <strong>30</strong> รายการ</td></tr>
+            <tr><td><strong>products.csv</strong></td><td class="num">62</td><td class="num">60</td><td>ลบ <code>product_id</code> ซ้ำ <strong>2</strong>, รวมหมวดหมู่ 14 แบบ → <strong>6 หมวดมาตรฐาน</strong>, เติมต้นทุนว่าง <strong>2</strong></td></tr>
+            <tr><td><strong>customers.csv</strong></td><td class="num">1,520</td><td class="num">1,520</td><td>แปลงวันเกิด พ.ศ. <strong>301</strong>, รวมชื่อจังหวัด <strong>18 รูปแบบ</strong>, รวมเพศ <strong>9 รูปแบบ</strong></td></tr>
+            <tr><td><strong>branches.csv</strong></td><td class="num">5</td><td class="num">5</td><td>ครบถ้วน 100% และไม่มีบิลเกิดก่อนวันเปิดสาขา (Timeliness ผ่าน)</td></tr>
+          </tbody>
+        </table>
+        <div class="bullet-item green">
+          <strong>Reproducible Pipeline (scripts/clean_and_analyze.py):</strong> ทำความสะอาดอัตโนมัติด้วย Python Standard Library พร้อมส่งออก <code>dashboard_bundle.js</code> ให้เว็บแดชบอร์ดและสไลด์ใช้ตัวเลขชุดเดียวกัน
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: ผลการตรวจสอบข้อมูลดิบ POS 3 ระบบ (ตัดยอด 2024-12-31 23:59 น.)</span>
+        <span>สไลด์ 2 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: OVERVIEW KPIs -->
+    <section class="slide" data-note="[ผู้พูด A — 0:45 น.] หลังทำความสะอาดแล้ว ภาพรวมปี 2024 ของ NR Mart มียอดขายสุทธิ 2,317,935.95 บาท กำไรขั้นต้น 733,214.50 บาท คิดเป็น Gross Margin 31.63% จาก 6,893 บิล และยอดซื้อเฉลี่ยต่อบิล 336.27 บาทครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag">ช่วงที่ 3: ข้อค้นพบสำคัญ (ภาพรวมธุรกิจปี 2024)</span>
+          <h1 class="slide-title">ภาพรวมปี 2024: ยอดขายสุทธิ 2.32 ล้านบาท กำไรขั้นต้น 31.63%</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="stat-label">ยอดขายสุทธิรวม (Net Sales)</div>
+            <div class="stat-val">2,317,936 ฿</div>
+            <div class="stat-sub">จาก 6,893 บิล (54,005 ชิ้น)</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">กำไรขั้นต้นรวม (Gross Profit)</div>
+            <div class="stat-val">733,215 ฿</div>
+            <div class="stat-sub">ต้นทุนขายรวม 1,584,721 ฿</div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-label">อัตรากำไรขั้นต้น (Margin)</div>
+            <div class="stat-val">31.63%</div>
+            <div class="stat-sub">สูงสุด ก.ค. (48.92%) / ต่ำสุด พ.ย. (24.12%)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ยอดซื้อเฉลี่ยต่อบิล (AOV)</div>
+            <div class="stat-val">336.27 ฿</div>
+            <div class="stat-sub">เฉลี่ย 7.83 ชิ้นต่อบิล</div>
+          </div>
+        </div>
+        <div class="grid-2-eq">
+          <div class="bullet-item"><strong>สูตรคำนวณมาตรฐานจากฝ่ายไอที:</strong> ยอดสุทธิ = qty × unit_price × (1 − ส่วนลด%/100) และ กำไรขั้นต้น = ยอดสุทธิ − (qty × cost_price)</div>
+          <div class="bullet-item amber"><strong>ข้อจำกัดข้อมูล:</strong> ไม่มีข้อมูลค่าใช้จ่ายดำเนินงาน (OPEX) จึงประเมินผลกำไรถึงระดับกำไรขั้นต้น (Gross Profit)</div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: NR Mart Cleaned Dataset (20,905 รายการสินค้า • ข้อมูลถึง 2024-12-31 23:59 น.)</span>
+        <span>สไลด์ 3 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Q1 BRANCHES -->
+    <section class="slide" data-note="[ผู้พูด B — 1:15 น.] คำถามแรกด้านสาขา: B04 เมืองนครราชสีมาทำผลงานดีที่สุดทั้งยอดขาย 667,894 บาทและ Margin 37.40% ส่วน B03 ประโคนชัยควรปรับปรุงเร่งด่วน เพราะ Margin ต่ำเพียง 19.88% ทั้งที่ขายต่อพื้นที่ได้สูงถึง 2,458.50 บาท/ตร.ม. ครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag">ข้อค้นพบ Q1: ประสิทธิภาพรายสาขา</span>
+          <h1 class="slide-title">B04 โคราชทำกำไรสูงสุด (37.40%) แต่ B03 ประโคนชัยวิกฤต Margin (19.88%)</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="chart-box"><canvas id="s-chart-branch"></canvas></div>
+          <div class="bullet-panel">
+            <div class="bullet-item green"><strong>สาขาดีที่สุด (B04 เมืองนครราชสีมา):</strong> ยอดขาย 667,894 ฿ (28.8% ของบริษัท), กำไร 249,812 ฿, Margin 37.40%, AOV สูงสุด 429.24 ฿</div>
+            <div class="bullet-item"><strong>ใช้พื้นที่คุ้มสุด (B01 นางรอง):</strong> ยอดขายต่อพื้นที่ 2,609.09 ฿/ตร.ม. (พื้นที่ 180 ตร.ม.)</div>
+            <div class="bullet-item red"><strong>ควรปรับปรุงที่สุด (B03 ประโคนชัย):</strong> กำไรต่ำสุด 58,640 ฿ (Margin เพียง 19.88% ต่ำกว่าค่าเฉลี่ย 11.75 จุด) ต้องปรับ Product Mix และคุมส่วนลด</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: orders_clean + order_items_clean + branches_clean (ข้อมูลถึง 2024-12-31 23:59 น.)</span>
+        <span>สไลด์ 4 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Q2 SEASONALITY -->
+    <section class="slide" data-note="[ผู้พูด B — 1:00 น.] คำถามที่ 2 ด้านฤดูกาล: ยอดขายพีกในเดือนมกราคม (250,424 บาท) และธันวาคม (244,567 บาท) แต่เดือนกรกฎาคมทำกำไรขั้นต้นและ Margin สูงสุดของปีถึง 48.92% เพราะหมวดของใช้ส่วนตัวขายดีที่สุดในเดือนนี้ครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag">ข้อค้นพบ Q2: ฤดูกาลและหมวดสินค้า</span>
+          <h1 class="slide-title">ยอดขายพีกช่วงปีใหม่ (ม.ค./ธ.ค.) แต่กำไรขั้นต้นพีกสุดใน ก.ค. (48.92% Margin)</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="chart-box"><canvas id="s-chart-monthly"></canvas></div>
+          <div class="bullet-panel">
+            <div class="bullet-item"><strong>ช่วงพีกของยอดขาย:</strong> ม.ค. (250,424 ฿), ธ.ค. (244,567 ฿, บิลสูงสุด 796 บิล) และ พ.ค. (230,579 ฿)</div>
+            <div class="bullet-item green"><strong>ช่วงพีกของกำไร (ก.ค. 100,943 ฿):</strong> Margin พุ่งถึง 48.92% หนุนโดยหมวด <em>ของใช้ส่วนตัว</em> (พีก ก.ค. 106,331 ฿, Margin เฉลี่ย 43.70%)</div>
+            <div class="bullet-item amber"><strong>ฤดูกาลหมวดสินค้า:</strong> ของใช้ในบ้านพีก ม.ค. • เครื่องปรุงรสพีก เม.ย. • เครื่องดื่มพีก พ.ย. • อาหารแห้งพีก ธ.ค. • ช่วงโลว์คือ มิ.ย. (140,111 ฿)</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: orders_clean + order_items_clean + products_clean (ข้อมูลถึง 2024-12-31 23:59 น.)</span>
+        <span>สไลด์ 5 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Q3 DISCOUNTS -->
+    <section class="slide" data-note="[ผู้พูด B — 1:15 น.] คำถามที่ 3 นโยบายส่วนลด: พบชัดเจนว่าส่วนลด 5% คุ้มค่าที่สุด ให้ AOV สูงสุด 402.97 บาท และกำไรต่อบิล 152.39 บาท ส่วนลด 15% และ 20% ไม่คุ้มค่า เพราะทำให้เกิดรายการขายขาดทุนถึง 220 รายการครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag tag-amber">ข้อค้นพบ Q3: ความคุ้มค่านโยบายส่วนลด</span>
+          <h1 class="slide-title">ส่วนลด 5% คุ้มค่าที่สุด (กำไร 152 ฿/บิล) — ส่วนลด 15–20% ขาดทุน 220 รายการ</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="chart-box"><canvas id="s-chart-discount"></canvas></div>
+          <div class="bullet-panel">
+            <div class="bullet-item green"><strong>ส่วนลด 5% คือจุดสมดุล (1,026 บิล):</strong> ดันขนาดตะกร้าเป็น 10.29 ชิ้น/บิล, AOV 402.97 ฿, Margin 37.82% และกำไร 152.39 ฿/บิล</div>
+            <div class="bullet-item"><strong>ไม่ลดราคา (0% — 4,419 บิล):</strong> AOV 338.36 ฿, Margin 32.73%, กำไร 110.74 ฿/บิล</div>
+            <div class="bullet-item red"><strong>ส่วนลด 15%–20% ทำลายกำไร:</strong> AOV ลดเหลือ 227 ฿ และ 220 ฿, Margin ร่วงเหลือ 15.40% และ 10.20% เกิดรายการขาดทุน 35 + 185 = <strong>220 รายการ</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: orders_clean + order_items_clean (ข้อมูลถึง 2024-12-31 23:59 น.)</span>
+        <span>สไลด์ 6 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Q4 CHANNELS -->
+    <section class="slide" data-note="[ผู้พูด A — 1:00 น.] คำถามที่ 4 ช่องทางขาย: หน้าร้านยังเป็นรายได้หลัก 73.77% แต่จุดเปลี่ยนสำคัญคือช่องทาง LINE เติบโตก้าวกระโดดกว่า 14 เท่า จาก 2.02% ในมกราคม พุ่งเป็น 34.66% ในเดือนพฤศจิกายนครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag">ข้อค้นพบ Q4: การเปลี่ยนแปลงช่องทางขาย</span>
+          <h1 class="slide-title">LINE เติบโต 14 เท่าปลายปี จากสัดส่วน 2.02% (ม.ค.) พุ่งสู่ 34.66% (พ.ย.)</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="chart-box"><canvas id="s-chart-channel"></canvas></div>
+          <div class="bullet-panel">
+            <div class="bullet-item"><strong>หน้าร้าน (73.77% ทั้งปี):</strong> ยอดขาย 1,709,844 ฿ (Margin 32.58%) ลดสัดส่วนจาก 86.0% (ม.ค.) เหลือ 56.9% (พ.ย.)</div>
+            <div class="bullet-item green"><strong>LINE (13.87% ทั้งปี):</strong> ยอดขาย 321,532 ฿ เติบโตจาก 5,053 ฿ (ม.ค.) เป็น 71,963 ฿ (พ.ย.) กลายเป็นช่องทางดิจิทัลอันดับ 1</div>
+            <div class="bullet-item amber"><strong>Online (8.67% ทั้งปี):</strong> ทรงตัว 6%–12% ตลอดปี แต่ Margin สูงสุด 32.69% (Unknown 3.69% จาก POS เก่า)</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: orders_clean (Normalized 13 รูปแบบ → หน้าร้าน / LINE / Online / Unknown)</span>
+        <span>สไลด์ 7 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Q5 CUSTOMERS -->
+    <section class="slide" data-note="[ผู้พูด A — 1:00 น.] คำถามที่ 5 กลุ่มลูกค้า: กลุ่ม Non-Member (Walk-in) สร้างกำไรขั้นต้นสูงสุดถึง 292,041 บาท (Margin 34.87%) จึงเป็นโอกาสทองในการดึงเข้าสู่ระบบสมาชิก ควบคู่กับการรักษากลุ่ม Gold ที่มี AOV สูงสุด 591.30 บาทครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag tag-green">ข้อค้นพบ Q5: กลุ่มลูกค้าเป้าหมาย</span>
+          <h1 class="slide-title">Walk-in สร้างกำไรสูงสุด (292,041 ฿) และ Gold ซื้อต่อบิลสูงสุด (591.30 ฿)</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="chart-box"><canvas id="s-chart-customer"></canvas></div>
+          <div class="bullet-panel">
+            <div class="bullet-item green"><strong>Non-Member / Walk-in (36.13%):</strong> ยอดขาย 837,437 ฿, กำไรสูงสุด 292,041 ฿ (Margin 34.87%) — ควรทำแคมเปญสมัครสมาชิกหน้าเคาน์เตอร์</div>
+            <div class="bullet-item"><strong>Gold Tier (117 คน):</strong> ยอดซื้อต่อคนสูงสุด 1,935.64 ฿, AOV สูงสุด 591.30 ฿ — ควรลงทุน VIP Retention</div>
+            <div class="bullet-item amber"><strong>Bronze (854 คน) &amp; Silver (374 คน):</strong> ฐานใหญ่สุดรวม 54.1% ของยอดขาย แต่ Silver AOV ต่ำสุด (278.03 ฿) เหมาะทำ Cross-sell</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>ที่มา: customers_clean + orders_clean + order_items_clean (ข้อมูลถึง 2024-12-31 23:59 น.)</span>
+        <span>สไลด์ 8 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: WEB DASHBOARD DEMO -->
+    <section class="slide" data-note="[ผู้พูด B — 0:45 น.] ในส่วนเว็บไซต์แดชบอร์ด เราออกแบบตามลำดับ Overview → Detail เข้าถึงคำตอบได้ในไม่เกิน 3 คลิก มีตัวกรองเรียลไทม์ 6 มิติ ส่งออก CSV/PDF พร้อมสถานะ Loading/Empty/Error และบัญชีทดสอบ judge / nrmart2024 บน Vercel ครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag">การสาธิตระบบ (Web Dashboard &amp; Performance)</span>
+          <h1 class="slide-title">เว็บแดชบอร์ดออนไลน์: Overview → Detail ใน ≤ 3 คลิก พร้อมใช้งานจริง</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2-eq">
+          <div class="bullet-panel">
+            <div class="bullet-item"><strong>สถาปัตยกรรมความเร็วสูง (Performance):</strong> โหลดข้อมูลผ่าน Static JS/JSON Bundle ตอบสนองตัวกรองใน &lt; 50 ms ใช้งานได้ทั้งบน Vercel และเปิดไฟล์ออฟไลน์</div>
+            <div class="bullet-item green"><strong>ฟีเจอร์ครบตามเกณฑ์:</strong> 6 แท็บหลัก, Breadcrumb, ตัวกรอง 6 มิติ, ค้นหา, เรียงตาราง, Export CSV (UTF-8 BOM) และ Print PDF</div>
+            <div class="bullet-item amber"><strong>UI States &amp; การสื่อสาร:</strong> มี Loading Skeleton, Empty State (+ ปุ่มรีเซ็ต), Error State (+ ปุ่ม Retry) และกรอบ What → So What → Now What ใต้ทุกกราฟ</div>
+          </div>
+          <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:18px; display:grid; gap:10px;">
+            <strong style="font-size:16px; color:var(--blue);">ข้อมูลสำหรับคณะกรรมการทดสอบระบบ</strong>
+            <div><strong>บัญชีทดสอบ:</strong> <code>judge</code> / <code>nrmart2024</code> (มีปุ่ม 1-Click Login)</div>
+            <div><strong>คู่มือประกอบ:</strong> อินโฟกราฟิก 1 หน้า A4 (<code>infographic.html</code>) และ Quick Guide Modal ในเว็บ</div>
+            <div style="margin-top:6px;">
+              <a href="index.html" class="btn btn-primary" style="display:inline-flex;">เปิดเว็บแดชบอร์ดเพื่อสาธิต →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>NR Mart Web Dashboard • Deploy พร้อมใช้งานบน Vercel &amp; Localhost</span>
+        <span>สไลด์ 9 / 10</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: ACTIONABLE RECOMMENDATIONS -->
+    <section class="slide" data-note="[ผู้พูด A & B — 0:45 น.] สรุปข้อเสนอแนะเชิงปฏิบัติการสำหรับงบปี 2568 โดยผูกกับข้อค้นพบและระบุผู้รับผิดชอบชัดเจน 4 ด้านครับ... ขอบคุณคณะกรรมการและพร้อมตอบคำถามครับ">
+      <div class="slide-top">
+        <div>
+          <span class="tag tag-green">ช่วงที่ 4: ข้อเสนอแนะเชิงกลยุทธ์ (Actionable Recommendations)</span>
+          <h1 class="slide-title">แผนปฏิบัติการงบประมาณปี 2568: 4 มาตรการเพิ่มกำไรและคุมคุณภาพข้อมูล</h1>
+        </div>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>มาตรการ (ผูกกับข้อค้นพบ)</th>
+              <th>เป้าหมาย / ผลที่คาดหวัง</th>
+              <th>เจ้าของงาน (Owner)</th>
+              <th>ขอบเขตเวลา</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. ปรับนโยบายส่วนลดเป็นขั้นบันได ≤ 5%</strong><br/><span style="color:var(--muted);">ยกเลิกส่วนลด 15–20% แบบเหมาบิล (ลดขาดทุน 220 รายการ)</span></td>
+              <td>รักษาระดับ AOV ~400 ฿ และเพิ่ม Gross Margin รวม</td>
+              <td>ผู้จัดการฝ่ายขาย &amp; ผู้จัดการสาขา (เร่งด่วน B03)</td>
+              <td>Q1 2568 (เริ่มทันที)</td>
+            </tr>
+            <tr>
+              <td><strong>2. ลงทุนระบบ LINE OA Catalog &amp; สต็อกตามฤดูกาล</strong><br/><span style="color:var(--muted);">รองรับการเติบโต 14 เท่า และพีกของของใช้ส่วนตัว ก.ค.</span></td>
+              <td>เพิ่มยอดขายดิจิทัลและลดสินค้าขาดสต็อกช่วงเทศกาล</td>
+              <td>ทีมการตลาดดิจิทัล &amp; จัดซื้อ</td>
+              <td>Q1–Q2 2568</td>
+            </tr>
+            <tr>
+              <td><strong>3. แคมเปญ Convert Walk-in → Member + VIP Gold</strong><br/><span style="color:var(--muted);">เจาะกลุ่ม Walk-in (กำไร 292,041 ฿) และรักษากลุ่ม Gold</span></td>
+              <td>เพิ่มสัดส่วนสมาชิกและกระตุ้นยอดซื้อซ้ำ</td>
+              <td>ทีม CRM &amp; พนักงานหน้าร้าน</td>
+              <td>Q2 2568</td>
+            </tr>
+            <tr>
+              <td><strong>4. บังคับ Data Validation หน้า POS (ระดับชาติ)</strong><br/><span style="color:var(--muted);">Dropdown ช่องทาง/หมวดหมู่, ISO Date ค.ศ., ตรวจ FK ก่อนรวมข้อมูล</span></td>
+              <td>ลดข้อมูลผิดพลาดเป็น 0% ก่อนปิดงบถัดไป</td>
+              <td>ฝ่ายไอที (IT &amp; POS Admin)</td>
+              <td>Q1–Q3 2568</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot">
+        <span>สรุปเชื่อมกลับเป้าหมาย: วางแผนงบปี 2568 บนข้อมูลที่ถูกต้อง ตรวจสอบย้อนกลับได้ 100%</span>
+        <span>สไลด์ 10 / 10</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="notes-panel" class="notes-panel">
+    <strong>สคริปต์นำเสนอ:</strong> <span id="notes-text"></span>
+  </div>
+
+  <script src="data/clean/dashboard_bundle.js"></script>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let idx = 0;
+
+    function showSlide(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.getElementById("slide-counter").textContent = `สไลด์ ${idx + 1} / ${slides.length}`;
+      document.getElementById("notes-text").textContent = slides[idx].dataset.note || "";
+    }
+
+    document.getElementById("btn-prev").addEventListener("click", () => showSlide(idx - 1));
+    document.getElementById("btn-next").addEventListener("click", () => showSlide(idx + 1));
+    document.getElementById("btn-notes").addEventListener("click", () => {
+      document.getElementById("notes-panel").classList.toggle("hidden");
+    });
+    document.getElementById("btn-fs").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") showSlide(idx + 1);
+      if (e.key === "ArrowLeft") showSlide(idx - 1);
+      if (e.key.toLowerCase() === "n") document.getElementById("notes-panel").classList.toggle("hidden");
+      if (e.key.toLowerCase() === "f") document.getElementById("btn-fs").click();
+    });
+
+    function buildSlideCharts() {
+      if (typeof Chart === "undefined" || !window.NRMART_BUNDLE) return;
+      if (typeof ChartDataLabels !== "undefined") Chart.register(ChartDataLabels);
+      Chart.defaults.font.family = '"Noto Sans Thai", sans-serif';
+      Chart.defaults.font.size = 11.5;
+
+      const { branches, orders } = window.NRMART_BUNDLE;
+      const fmtK = (v) => (Math.abs(v) >= 1000 ? `฿${(v / 1000).toFixed(0)}K` : `฿${Math.round(v)}`);
+
+      // Slide 4: Branches
+      const brAgg = Object.fromEntries(branches.map((b) => [b.branch_code, { name: `${b.branch_code} ${b.branch_name}`, ns: 0, gp: 0 }]));
+      orders.forEach((o) => { if (brAgg[o.b]) { brAgg[o.b].ns += o.ns; brAgg[o.b].gp += o.gp; } });
+      const brArr = Object.values(brAgg).sort((a, b) => b.ns - a.ns);
+      new Chart(document.getElementById("s-chart-branch"), {
+        type: "bar",
+        data: {
+          labels: brArr.map((x) => x.name),
+          datasets: [
+            { label: "ยอดขาย (฿)", data: brArr.map((x) => Math.round(x.ns)), backgroundColor: "#1d4ed8", borderRadius: 6 },
+            { label: "กำไรขั้นต้น (฿)", data: brArr.map((x) => Math.round(x.gp)), backgroundColor: "#059669", borderRadius: 6 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          plugins: { datalabels: { display: true, anchor: "end", align: "top", font: { size: 10, weight: "700" }, formatter: fmtK } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: fmtK } } },
+        },
+      });
+
+      // Slide 5: Monthly
+      const mKeys = ["2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12"];
+      const mShort = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+      const mAgg = Object.fromEntries(mKeys.map((m) => [m, { ns: 0, gp: 0 }]));
+      orders.forEach((o) => { if (mAgg[o.m]) { mAgg[o.m].ns += o.ns; mAgg[o.m].gp += o.gp; } });
+      new Chart(document.getElementById("s-chart-monthly"), {
+        type: "line",
+        data: {
+          labels: mShort,
+          datasets: [
+            { label: "ยอดขาย (฿)", data: mKeys.map((m) => Math.round(mAgg[m].ns)), borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.12)", fill: true, tension: 0.3 },
+            { label: "กำไรขั้นต้น (฿)", data: mKeys.map((m) => Math.round(mAgg[m].gp)), borderColor: "#059669", backgroundColor: "rgba(5,150,105,0.12)", fill: true, tension: 0.3 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { datalabels: { display: false } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: fmtK } } },
+        },
+      });
+
+      // Slide 6: Discounts
+      const dKeys = [0, 5, 10, 15, 20];
+      const dAgg = Object.fromEntries(dKeys.map((d) => [d, { n: 0, ns: 0, gp: 0 }]));
+      orders.forEach((o) => { if (dAgg[o.d]) { dAgg[o.d].n += 1; dAgg[o.d].ns += o.ns; dAgg[o.d].gp += o.gp; } });
+      new Chart(document.getElementById("s-chart-discount"), {
+        type: "bar",
+        data: {
+          labels: dKeys.map((d) => `ลด ${d}%`),
+          datasets: [
+            { label: "AOV (฿)", data: dKeys.map((d) => Math.round(dAgg[d].ns / dAgg[d].n)), backgroundColor: "#1d4ed8", borderRadius: 6, yAxisID: "y" },
+            { label: "Margin (%)", data: dKeys.map((d) => Number(((dAgg[d].gp / dAgg[d].ns) * 100).toFixed(1))), type: "line", borderColor: "#d97706", backgroundColor: "#d97706", borderWidth: 3, pointRadius: 5, yAxisID: "y1" },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          plugins: { datalabels: { display: true, align: "top", font: { size: 10.5, weight: "700" }, formatter: (v, c) => (c.datasetIndex === 1 ? `${v}%` : `฿${v}`) } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, position: "left", ticks: { callback: (v) => `฿${v}` } },
+            y1: { beginAtZero: true, max: 48, position: "right", grid: { drawOnChartArea: false }, ticks: { callback: (v) => `${v}%` } },
+          },
+        },
+      });
+
+      // Slide 7: Channel Mix
+      const chNames = ["หน้าร้าน", "LINE", "Online", "Unknown"];
+      const chColors = ["#1d4ed8", "#059669", "#d97706", "#94a3b8"];
+      const chM = Object.fromEntries(mKeys.map((m) => [m, { หน้าร้าน: 0, LINE: 0, Online: 0, Unknown: 0, tot: 0 }]));
+      orders.forEach((o) => { if (chM[o.m]) { chM[o.m][o.ch] += o.ns; chM[o.m].tot += o.ns; } });
+      new Chart(document.getElementById("s-chart-channel"), {
+        type: "bar",
+        data: {
+          labels: mShort,
+          datasets: chNames.map((c, i) => ({
+            label: c,
+            data: mKeys.map((m) => Number(((chM[m][c] / chM[m].tot) * 100).toFixed(1))),
+            backgroundColor: chColors[i],
+          })),
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { datalabels: { display: (c) => c.dataset.data[c.dataIndex] >= 12, color: "#fff", font: { size: 9.5, weight: "700" }, formatter: (v) => `${Math.round(v)}%` } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, max: 100, ticks: { callback: (v) => `${v}%` } } },
+        },
+      });
+
+      // Slide 8: Customers
+      const segs = ["Bronze", "Non-Member", "Silver", "Gold"];
+      const sAgg = Object.fromEntries(segs.map((s) => [s, { ns: 0, gp: 0 }]));
+      orders.forEach((o) => { if (sAgg[o.s]) { sAgg[o.s].ns += o.ns; sAgg[o.s].gp += o.gp; } });
+      new Chart(document.getElementById("s-chart-customer"), {
+        type: "bar",
+        data: {
+          labels: ["Bronze", "Walk-in", "Silver", "Gold"],
+          datasets: [
+            { label: "ยอดขาย (฿)", data: segs.map((s) => Math.round(sAgg[s].ns)), backgroundColor: "#1d4ed8", borderRadius: 6 },
+            { label: "กำไรขั้นต้น (฿)", data: segs.map((s) => Math.round(sAgg[s].gp)), backgroundColor: "#059669", borderRadius: 6 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          plugins: { datalabels: { display: true, anchor: "end", align: "top", font: { size: 10, weight: "700" }, formatter: fmtK } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: fmtK } } },
+        },
+      });
+    }
+
+    showSlide(0);
+    buildSlideCharts();
+  </script>
+</body>
+</html>
