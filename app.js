@@ -198,7 +198,36 @@ function resetFilters() {
 }
 
 /* ---------- Chart Helpers ---------- */
-function renderChart(canvasId, config) {
+const fmtShortBaht = (v) => (Math.abs(v) >= 1000 ? `฿${(v / 1000).toFixed(0)}K` : `฿${Math.round(v)}`);
+
+function makeGrad(ctx, cTop, cBot) {
+  const g = ctx.createLinearGradient(0, 0, 0, 300);
+  g.addColorStop(0, cTop);
+  g.addColorStop(1, cBot);
+  return g;
+}
+
+function initChartDefaults() {
+  if (typeof Chart === "undefined") return;
+  if (typeof ChartDataLabels !== "undefined" && !Chart.registry.plugins.get("datalabels")) {
+    Chart.register(ChartDataLabels);
+  }
+  Chart.defaults.font.family = '"Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = "#475569";
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.boxWidth = 9;
+  Chart.defaults.plugins.legend.labels.padding = 14;
+  Chart.defaults.plugins.tooltip.backgroundColor = "rgba(15, 23, 42, 0.92)";
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  Chart.defaults.plugins.tooltip.titleFont = { weight: "700", size: 13 };
+  if (Chart.defaults.plugins.datalabels) {
+    Chart.defaults.plugins.datalabels.display = false;
+  }
+}
+
+function renderChart(canvasId, buildConfig) {
   if (typeof Chart === "undefined") {
     const wrap = $(canvasId)?.parentElement;
     if (wrap) {
@@ -210,6 +239,7 @@ function renderChart(canvasId, config) {
     state.charts[canvasId].destroy();
   }
   const ctx = $(canvasId).getContext("2d");
+  const config = typeof buildConfig === "function" ? buildConfig(ctx) : buildConfig;
   state.charts[canvasId] = new Chart(ctx, config);
 }
 
@@ -284,23 +314,58 @@ function renderAllViews() {
   const lowMarginBr = [...brList].sort((a, b) => a.margin - b.margin)[0];
 
   // Overview & Branch Bar Charts
-  const brChartCfg = {
+  const buildBrChart = (ctx) => ({
     type: "bar",
     data: {
       labels: brList.map((b) => `${b.branch_code} ${b.branch_name}`),
       datasets: [
-        { label: "ยอดขายสุทธิ (฿)", data: brList.map((b) => Math.round(b.ns)), backgroundColor: "#2563eb" },
-        { label: "กำไรขั้นต้น (฿)", data: brList.map((b) => Math.round(b.gp)), backgroundColor: "#10b981" },
+        {
+          label: "ยอดขายสุทธิ (฿)",
+          data: brList.map((b) => Math.round(b.ns)),
+          backgroundColor: makeGrad(ctx, "#1d4ed8", "#60a5fa"),
+          borderRadius: 7,
+          borderSkipped: false,
+        },
+        {
+          label: "กำไรขั้นต้น (฿)",
+          data: brList.map((b) => Math.round(b.gp)),
+          backgroundColor: makeGrad(ctx, "#059669", "#34d399"),
+          borderRadius: 7,
+          borderSkipped: false,
+        },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, title: { display: true, text: "บาท (THB)" } } },
+      layout: { padding: { top: 22 } },
+      plugins: {
+        datalabels: {
+          display: true,
+          anchor: "end",
+          align: "top",
+          offset: 2,
+          color: "#334155",
+          font: { size: 10.5, weight: "700" },
+          formatter: (v) => fmtShortBaht(v),
+        },
+        tooltip: {
+          callbacks: { label: (c) => `${c.dataset.label}: ${fmtBaht(c.raw)}` },
+        },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#e2e8f0" },
+          ticks: { callback: (v) => fmtShortBaht(v) },
+          title: { display: true, text: "บาท (THB)" },
+        },
+      },
     },
-  };
-  renderChart("chart-ov-branch", brChartCfg);
-  renderChart("chart-br-bar", brChartCfg);
+  });
+  renderChart("chart-ov-branch", buildBrChart);
+  renderChart("chart-br-bar", buildBrChart);
 
   setInsight(
     "ins-ov-branch",
@@ -322,16 +387,32 @@ function renderAllViews() {
       datasets: [
         {
           label: "สาขา NR Mart (พื้นที่ ตร.ม. vs Margin %)",
-          data: brList.map((b) => ({ x: b.floor_area_sqm, y: Number(b.margin.toFixed(2)), label: b.branch_name })),
+          data: brList.map((b) => ({
+            x: b.floor_area_sqm,
+            y: Number(b.margin.toFixed(2)),
+            label: `${b.branch_code} ${b.branch_name}`,
+          })),
           backgroundColor: brList.map((b) => (b.margin < 25 ? "#dc2626" : "#1d4ed8")),
-          pointRadius: 8,
+          borderColor: "#ffffff",
+          borderWidth: 2,
+          pointRadius: brList.map((b) => (b.margin < 25 ? 10 : 8)),
+          pointHoverRadius: 12,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 20, right: 24 } },
       plugins: {
+        datalabels: {
+          display: true,
+          align: "top",
+          offset: 6,
+          color: "#0f172a",
+          font: { size: 11, weight: "700" },
+          formatter: (v) => `${v.label} (${v.y}%)`,
+        },
         tooltip: {
           callbacks: {
             label: (ctx) => `${ctx.raw.label}: พื้นที่ ${ctx.raw.x} ตร.ม., Margin ${ctx.raw.y}%`,
@@ -339,8 +420,8 @@ function renderAllViews() {
         },
       },
       scales: {
-        x: { title: { display: true, text: "พื้นที่ขาย (ตร.ม.)" } },
-        y: { beginAtZero: true, title: { display: true, text: "Gross Margin (%)" } },
+        x: { min: 90, max: 350, grid: { color: "#e2e8f0" }, title: { display: true, text: "พื้นที่ขาย (ตร.ม.)" } },
+        y: { beginAtZero: true, max: 45, grid: { color: "#e2e8f0" }, ticks: { callback: (v) => `${v}%` }, title: { display: true, text: "Gross Margin (%)" } },
       },
     },
   });
@@ -380,21 +461,54 @@ function renderAllViews() {
       mAgg[r.m].orders += 1;
     }
   }
-  renderChart("chart-ov-monthly", {
+  renderChart("chart-ov-monthly", (ctx) => ({
     type: "line",
     data: {
       labels: mKeys.map((m) => MONTH_LABELS[m]),
       datasets: [
-        { label: "ยอดขายสุทธิ (฿)", data: mKeys.map((m) => Math.round(mAgg[m].ns)), borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.1)", fill: true, tension: 0.25 },
-        { label: "กำไรขั้นต้น (฿)", data: mKeys.map((m) => Math.round(mAgg[m].gp)), borderColor: "#059669", backgroundColor: "rgba(5,150,105,0.08)", fill: true, tension: 0.25 },
+        {
+          label: "ยอดขายสุทธิ (฿)",
+          data: mKeys.map((m) => Math.round(mAgg[m].ns)),
+          borderColor: "#1d4ed8",
+          backgroundColor: makeGrad(ctx, "rgba(29,78,216,0.24)", "rgba(29,78,216,0.01)"),
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: "#1d4ed8",
+          fill: true,
+          tension: 0.3,
+        },
+        {
+          label: "กำไรขั้นต้น (฿)",
+          data: mKeys.map((m) => Math.round(mAgg[m].gp)),
+          borderColor: "#059669",
+          backgroundColor: makeGrad(ctx, "rgba(5,150,105,0.20)", "rgba(5,150,105,0.01)"),
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: "#059669",
+          fill: true,
+          tension: 0.3,
+        },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, title: { display: true, text: "บาท (THB)" } } },
+      plugins: {
+        tooltip: {
+          callbacks: { label: (c) => `${c.dataset.label}: ${fmtBaht(c.raw)}` },
+        },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#e2e8f0" },
+          ticks: { callback: (v) => fmtShortBaht(v) },
+          title: { display: true, text: "บาท (THB)" },
+        },
+      },
     },
-  });
+  }));
   const peakM = [...mKeys].sort((a, b) => mAgg[b].ns - mAgg[a].ns)[0];
   const lowM = [...mKeys].sort((a, b) => mAgg[a].ns - mAgg[b].ns)[0];
   setInsight(
@@ -427,21 +541,40 @@ function renderAllViews() {
     const b = bins.find((x) => r.ns > x.min && r.ns <= x.max) || bins[0];
     b.count += 1;
   }
-  renderChart("chart-dist-aov", {
+  renderChart("chart-dist-aov", (ctx) => ({
     type: "bar",
     data: {
       labels: bins.map((b) => b.label),
-      datasets: [{ label: "จำนวนบิล", data: bins.map((b) => b.count), backgroundColor: "#0284c7" }],
+      datasets: [
+        {
+          label: "จำนวนบิล",
+          data: bins.map((b) => b.count),
+          backgroundColor: makeGrad(ctx, "#0284c7", "#38bdf8"),
+          borderRadius: 8,
+          borderSkipped: false,
+        },
+      ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 22 } },
+      plugins: {
+        datalabels: {
+          display: true,
+          anchor: "end",
+          align: "top",
+          color: "#0f172a",
+          font: { size: 11, weight: "700" },
+          formatter: (v) => `${fmtNum(v)} บิล`,
+        },
+      },
       scales: {
-        x: { title: { display: true, text: "ช่วงยอดซื้อสุทธิต่อบิล (บาท)" } },
-        y: { beginAtZero: true, title: { display: true, text: "จำนวนบิล" } },
+        x: { grid: { display: false }, title: { display: true, text: "ช่วงยอดซื้อสุทธิต่อบิล (บาท)" } },
+        y: { beginAtZero: true, grid: { color: "#e2e8f0" }, title: { display: true, text: "จำนวนบิล" } },
       },
     },
-  });
+  }));
   const topBin = [...bins].sort((a, b) => b.count - a.count)[0];
   setInsight(
     "ins-dist-aov",
@@ -467,14 +600,42 @@ function renderAllViews() {
     data: {
       labels: marginStats.map((s) => `ลด ${s.d}%`),
       datasets: [
-        { label: "ช่วง Min–Max Margin %", data: marginStats.map((s) => [s.min, s.max]), backgroundColor: "rgba(37,99,235,0.25)", borderColor: "#2563eb", borderWidth: 1 },
-        { label: "ค่ามัธยฐาน (Median Margin %)", data: marginStats.map((s) => s.med), type: "line", borderColor: "#dc2626", backgroundColor: "#dc2626", pointRadius: 5 },
+        {
+          label: "ช่วง Min–Max Margin %",
+          data: marginStats.map((s) => [s.min, s.max]),
+          backgroundColor: "rgba(37,99,235,0.2)",
+          borderColor: "#2563eb",
+          borderWidth: 1.5,
+          borderRadius: 6,
+        },
+        {
+          label: "ค่ามัธยฐาน (Median Margin %)",
+          data: marginStats.map((s) => s.med),
+          type: "line",
+          borderColor: "#dc2626",
+          backgroundColor: "#dc2626",
+          borderWidth: 2.5,
+          pointRadius: 5,
+        },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: { y: { title: { display: true, text: "Gross Margin (%)" } } },
+      plugins: {
+        datalabels: {
+          display: (c) => c.datasetIndex === 1,
+          align: "top",
+          offset: 4,
+          color: "#dc2626",
+          font: { size: 11, weight: "700" },
+          formatter: (v) => `${v}%`,
+        },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: "#e2e8f0" }, ticks: { callback: (v) => `${v}%` }, title: { display: true, text: "Gross Margin (%)" } },
+      },
     },
   });
   setInsight(
@@ -496,21 +657,55 @@ function renderAllViews() {
     }
   }
   const catSorted = catNames.map((c) => ({ c, ...catAgg[c] })).sort((a, b) => b.ns - a.ns);
-  renderChart("chart-cat-bar", {
+  renderChart("chart-cat-bar", (ctx) => ({
     type: "bar",
     data: {
       labels: catSorted.map((x) => x.c),
       datasets: [
-        { label: "ยอดขายสุทธิ (฿)", data: catSorted.map((x) => Math.round(x.ns)), backgroundColor: "#2563eb" },
-        { label: "กำไรขั้นต้น (฿)", data: catSorted.map((x) => Math.round(x.gp)), backgroundColor: "#10b981" },
+        {
+          label: "ยอดขายสุทธิ (฿)",
+          data: catSorted.map((x) => Math.round(x.ns)),
+          backgroundColor: makeGrad(ctx, "#1d4ed8", "#60a5fa"),
+          borderRadius: 7,
+          borderSkipped: false,
+        },
+        {
+          label: "กำไรขั้นต้น (฿)",
+          data: catSorted.map((x) => Math.round(x.gp)),
+          backgroundColor: makeGrad(ctx, "#059669", "#34d399"),
+          borderRadius: 7,
+          borderSkipped: false,
+        },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, title: { display: true, text: "บาท (THB)" } } },
+      layout: { padding: { top: 22 } },
+      plugins: {
+        datalabels: {
+          display: true,
+          anchor: "end",
+          align: "top",
+          color: "#334155",
+          font: { size: 10.5, weight: "700" },
+          formatter: (v) => fmtShortBaht(v),
+        },
+        tooltip: {
+          callbacks: { label: (c) => `${c.dataset.label}: ${fmtBaht(c.raw)}` },
+        },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#e2e8f0" },
+          ticks: { callback: (v) => fmtShortBaht(v) },
+          title: { display: true, text: "บาท (THB)" },
+        },
+      },
     },
-  });
+  }));
   setInsight(
     "ins-cat-bar",
     `หมวด "${catSorted[0].c}" ทำยอดขายสูงสุด (${fmtBaht(catSorted[0].ns)}) และทำกำไรขั้นต้นสูงสุด (${fmtBaht(catSorted[0].gp)})`,
@@ -539,24 +734,53 @@ function renderAllViews() {
       gpPerOrd: x.orders ? x.gp / x.orders : 0,
     };
   });
-  renderChart("chart-disc-impact", {
+  renderChart("chart-disc-impact", (ctx) => ({
     type: "bar",
     data: {
       labels: discList.map((x) => `ลด ${x.d}%`),
       datasets: [
-        { label: "AOV (บาท)", data: discList.map((x) => Number(x.aov.toFixed(1))), backgroundColor: "#2563eb", yAxisID: "y" },
-        { label: "Gross Margin (%)", data: discList.map((x) => Number(x.margin.toFixed(1))), type: "line", borderColor: "#d97706", backgroundColor: "#d97706", yAxisID: "y1" },
+        {
+          label: "AOV (บาท)",
+          data: discList.map((x) => Number(x.aov.toFixed(1))),
+          backgroundColor: makeGrad(ctx, "#1d4ed8", "#60a5fa"),
+          borderRadius: 7,
+          borderSkipped: false,
+          yAxisID: "y",
+        },
+        {
+          label: "Gross Margin (%)",
+          data: discList.map((x) => Number(x.margin.toFixed(1))),
+          type: "line",
+          borderColor: "#d97706",
+          backgroundColor: "#d97706",
+          borderWidth: 3,
+          pointRadius: 5,
+          yAxisID: "y1",
+        },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 22 } },
+      plugins: {
+        datalabels: {
+          display: true,
+          align: (c) => (c.datasetIndex === 1 ? "top" : "end"),
+          anchor: (c) => (c.datasetIndex === 1 ? "center" : "end"),
+          offset: 4,
+          color: (c) => (c.datasetIndex === 1 ? "#b45309" : "#1e3a8a"),
+          font: { size: 11, weight: "700" },
+          formatter: (v, c) => (c.datasetIndex === 1 ? `${v}%` : `฿${Math.round(v)}`),
+        },
+      },
       scales: {
-        y: { beginAtZero: true, position: "left", title: { display: true, text: "AOV (บาท)" } },
-        y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Margin (%)" } },
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, position: "left", grid: { color: "#e2e8f0" }, ticks: { callback: (v) => `฿${v}` }, title: { display: true, text: "AOV (บาท)" } },
+        y1: { beginAtZero: true, max: 48, position: "right", grid: { drawOnChartArea: false }, ticks: { callback: (v) => `${v}%` }, title: { display: true, text: "Margin (%)" } },
       },
     },
-  });
+  }));
   setInsight(
     "ins-disc-impact",
     `ส่วนลด 5% ให้ AOV สูงสุด (${fmtBaht(discList[1].aov)}) และ Margin ${discList[1].margin.toFixed(2)}% ส่วนลด 20% เหลือ Margin เพียง ${discList[4].margin.toFixed(2)}%`,
@@ -598,14 +822,26 @@ function renderAllViews() {
         label: ch,
         data: mKeys.map((m) => (chMonth[m].tot ? Number(((chMonth[m][ch] / chMonth[m].tot) * 100).toFixed(1)) : 0)),
         backgroundColor: chColors[idx],
+        borderRadius: 3,
       })),
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      plugins: {
+        datalabels: {
+          display: (c) => c.dataset.data[c.dataIndex] >= 10,
+          color: "#ffffff",
+          font: { size: 10, weight: "700" },
+          formatter: (v) => `${Math.round(v)}%`,
+        },
+        tooltip: {
+          callbacks: { label: (c) => `${c.dataset.label}: ${c.raw}%` },
+        },
+      },
       scales: {
-        x: { stacked: true },
-        y: { stacked: true, max: 100, title: { display: true, text: "สัดส่วนยอดขาย (%)" } },
+        x: { stacked: true, grid: { display: false } },
+        y: { stacked: true, max: 100, ticks: { callback: (v) => `${v}%` }, title: { display: true, text: "สัดส่วนยอดขาย (%)" } },
       },
     },
   });
@@ -635,21 +871,55 @@ function renderAllViews() {
       aov: x.orders ? x.ns / x.orders : 0,
     };
   });
-  renderChart("chart-cust-seg", {
+  renderChart("chart-cust-seg", (ctx) => ({
     type: "bar",
     data: {
       labels: segList.map((x) => (x.s === "Non-Member" ? "Walk-in (Non-Member)" : x.s)),
       datasets: [
-        { label: "ยอดขายสุทธิ (฿)", data: segList.map((x) => Math.round(x.ns)), backgroundColor: "#2563eb" },
-        { label: "กำไรขั้นต้น (฿)", data: segList.map((x) => Math.round(x.gp)), backgroundColor: "#10b981" },
+        {
+          label: "ยอดขายสุทธิ (฿)",
+          data: segList.map((x) => Math.round(x.ns)),
+          backgroundColor: makeGrad(ctx, "#1d4ed8", "#60a5fa"),
+          borderRadius: 7,
+          borderSkipped: false,
+        },
+        {
+          label: "กำไรขั้นต้น (฿)",
+          data: segList.map((x) => Math.round(x.gp)),
+          backgroundColor: makeGrad(ctx, "#059669", "#34d399"),
+          borderRadius: 7,
+          borderSkipped: false,
+        },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, title: { display: true, text: "บาท (THB)" } } },
+      layout: { padding: { top: 22 } },
+      plugins: {
+        datalabels: {
+          display: true,
+          anchor: "end",
+          align: "top",
+          color: "#334155",
+          font: { size: 10.5, weight: "700" },
+          formatter: (v) => fmtShortBaht(v),
+        },
+        tooltip: {
+          callbacks: { label: (c) => `${c.dataset.label}: ${fmtBaht(c.raw)}` },
+        },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#e2e8f0" },
+          ticks: { callback: (v) => fmtShortBaht(v) },
+          title: { display: true, text: "บาท (THB)" },
+        },
+      },
     },
-  });
+  }));
   setInsight(
     "ins-cust-seg",
     `Walk-in สร้างกำไรขั้นต้น ${fmtBaht(segAgg["Non-Member"].gp)} ขณะที่ Gold มี AOV สูงสุด (${fmtBaht(segList[3].aov)})`,
@@ -808,6 +1078,7 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initChartDefaults();
   initAuth();
   bindEvents();
 });
